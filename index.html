@@ -595,14 +595,11 @@
 
       <div style="margin-top:20px">
         <div style="font-size:0.75rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">💾 Còpies de seguretat</div>
-        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;line-height:1.6">Descarrega-ho tot en un Excel (una pestanya per a tasques, actes, llocs, documents, idees i l'historial de cada any) o en JSON. Pots editar l'Excel i tornar-lo a carregar: només s'afegeixen o s'actualitzen elements, mai no s'esborra res.</p>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;line-height:1.6">Un sol botó: desa una còpia a l'historial, descarrega un Excel (una pestanya per a tasques, actes, llocs, documents, idees i l'historial de cada any) i un JSON, i puja tots dos a la carpeta <strong>Còpies App Teatre</strong> del teu Google Drive. La primera vegada Google et demanarà permís.</p>
         <div style="display:flex;flex-direction:column;gap:8px">
-          <button class="btn" style="width:100%;padding:14px;font-size:0.9rem;background:rgba(232,184,109,0.12);color:var(--accent);border:1px solid rgba(232,184,109,0.25)" onclick="saveManualBackup()">💾 Desar còpia ara a l'historial</button>
-          <div style="display:flex;gap:8px">
-            <button class="btn" style="flex:1;padding:14px;font-size:0.9rem;background:rgba(232,184,109,0.12);color:var(--accent);border:1px solid rgba(232,184,109,0.25)" onclick="downloadExcel()">⬇️ Excel</button>
-            <button class="btn" style="flex:1;padding:14px;font-size:0.9rem;background:rgba(232,184,109,0.12);color:var(--accent);border:1px solid rgba(232,184,109,0.25)" onclick="downloadBackup()">⬇️ JSON</button>
-          </div>
+          <button class="btn btn-primary" id="btnFullBackup" style="width:100%;padding:16px;font-size:1rem" onclick="makeFullBackup()">💾 Fer còpia de seguretat</button>
           <button class="btn" style="width:100%;padding:14px;font-size:0.9rem;background:var(--surface2);color:var(--text);border:1px solid rgba(255,255,255,0.1)" onclick="document.getElementById('importFile').click()">⬆️ Carregar còpia (Excel o JSON)</button>
+          <div style="font-size:0.75rem;color:var(--muted);line-height:1.6">Per recuperar, carrega l'Excel o el JSON (també des de Drive). Només afegeix o actualitza: no s'esborra res.</div>
           <input type="file" id="importFile" accept=".xlsx,.xls,.json" style="display:none" onchange="importBackupFile(this)">
         </div>
       </div>
@@ -834,7 +831,7 @@
 <!-- Firebase SDKs -->
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut as fbSignOut }
+import { getAuth, GoogleAuthProvider, signInWithPopup, reauthenticateWithPopup, onAuthStateChanged, signOut as fbSignOut }
   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 import { getFirestore, collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, getDoc, getDocs, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
@@ -1712,9 +1709,8 @@ function bootApp(cfg) {
     return id;
   }
 
-  // Downloads everything the admin can read as a JSON file
-  window.downloadBackup = function() {
-    if (!isAdmin()) return;
+  // Everything the admin can read, as JSON
+  function buildJsonBlob() {
     const clean = v => JSON.parse(JSON.stringify(v, (k, x) =>
       (x && typeof x === 'object' && typeof x.toDate === 'function') ? x.toDate().toISOString() : x));
     const data = clean({
@@ -1723,14 +1719,119 @@ function bootApp(cfg) {
       tasks, events, llocs, docs, ideas,
       history: historySnapshots
     });
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    return new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  }
+
+  function saveBlobLocally(blob, name) {
     const a = document.createElement('a');
-    const d = new Date();
     a.href = URL.createObjectURL(blob);
-    a.download = `teatre-copia-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+    a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    showToast(`⬇️ Còpia descarregada (${tasks.length} tasques · ${events.length} actes)`);
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+
+  // ── GOOGLE DRIVE ───────────────────────────────────
+  // Only the drive.file scope: the app can see ONLY the files and folder it creates itself.
+  const DRIVE_FOLDER = 'Còpies App Teatre';
+  let driveToken = null, driveTokenAt = 0;
+
+  async function getDriveToken() {
+    if (driveToken && Date.now() - driveTokenAt < 50 * 60 * 1000) return driveToken;
+    const p = new GoogleAuthProvider();
+    p.addScope('https://www.googleapis.com/auth/drive.file');
+    p.setCustomParameters({ login_hint: currentUser.email || '' });
+    const res  = await reauthenticateWithPopup(currentUser, p);
+    const cred = GoogleAuthProvider.credentialFromResult(res);
+    if (!cred || !cred.accessToken) throw new Error('Google no ha donat permís per a Drive');
+    driveToken = cred.accessToken; driveTokenAt = Date.now();
+    return driveToken;
+  }
+
+  async function driveFetch(url, opts) {
+    const r = await fetch(url, { ...opts, headers: { ...(opts && opts.headers), Authorization: 'Bearer ' + driveToken } });
+    if (!r.ok) {
+      if (r.status === 401) driveToken = null;
+      throw new Error(`Drive ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    }
+    return r.json();
+  }
+
+  async function getDriveFolderId() {
+    const cached = localStorage.getItem('driveBackupFolder');
+    if (cached) {
+      try {
+        const f = await driveFetch(`https://www.googleapis.com/drive/v3/files/${cached}?fields=id,trashed`);
+        if (!f.trashed) return f.id;
+      } catch (e) { /* recreate below */ }
+    }
+    const q = encodeURIComponent(`name='${DRIVE_FOLDER}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+    const found = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)`);
+    let id = found.files && found.files[0] && found.files[0].id;
+    if (!id) {
+      const made = await driveFetch('https://www.googleapis.com/drive/v3/files?fields=id', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: DRIVE_FOLDER, mimeType: 'application/vnd.google-apps.folder' })
+      });
+      id = made.id;
+    }
+    localStorage.setItem('driveBackupFolder', id);
+    return id;
+  }
+
+  async function uploadToDrive(blob, name, folderId) {
+    const boundary = 'teatre' + Date.now();
+    const meta = { name, parents: [folderId] };
+    const body = new Blob([
+      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n`,
+      `--${boundary}\r\nContent-Type: ${blob.type || 'application/octet-stream'}\r\n\r\n`,
+      blob,
+      `\r\n--${boundary}--`
+    ]);
+    return driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink', {
+      method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body
+    });
+  }
+
+  // ONE button: copy in the history + Excel and JSON downloaded + both uploaded to Drive
+  window.makeFullBackup = async function() {
+    if (!isAdmin()) return;
+    const btn = document.getElementById('btnFullBackup');
+    // The Google popup must open straight from the tap, before anything slow
+    let driveOk = true;
+    try { await getDriveToken(); }
+    catch (e) { console.warn(e); driveOk = false; }
+
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Fent la còpia…'; }
+    const msgs = [];
+    try {
+      if (tasks.length || events.length) {
+        try { await saveHistorySnapshot(detectBaseYear(), 'còpia de seguretat'); msgs.push('historial'); }
+        catch (e) { console.warn(e); }
+      }
+      const name = `teatre-copia-${stamp()}-${new Date().toTimeString().slice(0,5).replace(':','')}`;
+      const files = [{ blob: buildJsonBlob(), name: name + '.json' }];
+      try { files.unshift({ blob: await buildExcelBlob(), name: name + '.xlsx' }); }
+      catch (e) { console.warn(e); showToast('⚠️ No s\'ha pogut fer l\'Excel, només el JSON'); }
+
+      for (const f of files) saveBlobLocally(f.blob, f.name);
+      msgs.push('descarregada');
+
+      if (driveOk) {
+        try {
+          const folderId = await getDriveFolderId();
+          for (const f of files) await uploadToDrive(f.blob, f.name, folderId);
+          msgs.push(`a Drive ("${DRIVE_FOLDER}")`);
+        } catch (e) {
+          console.error(e);
+          driveOk = false;
+        }
+      }
+      showToast(driveOk
+        ? `✅ Còpia feta: ${msgs.join(', ')}`
+        : `⚠️ Còpia ${msgs.join(', ')}, però no s'ha pogut pujar a Drive`);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '💾 Fer còpia de seguretat'; }
+    }
   };
 
   // ── EXCEL / IMPORT ─────────────────────────────────
@@ -1769,10 +1870,8 @@ function bootApp(cfg) {
     return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
   }
 
-  window.downloadExcel = async function() {
-    if (!isAdmin()) return;
-    let XLSX;
-    try { XLSX = await loadXLSX(); } catch (e) { showToast('❌ ' + e.message); return; }
+  async function buildExcelBlob() {
+    const XLSX = await loadXLSX();
     const wb = XLSX.utils.book_new();
     for (const s of BACKUP_SHEETS) {
       const items = s.get();
@@ -1790,9 +1889,9 @@ function bootApp(cfg) {
       for (const e of (h.events||[])) hist.push({ copia: h.id, any: h.year, desat: when, motiu: h.reason||'', tipus: 'acte',  id: e.id, name: e.name, date: e.date, time: e.time, place: e.place, done: '' });
     }
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(hist, { header: ['copia','any','desat','motiu','tipus','id','name','date','time','place','done'] }), 'Historial');
-    XLSX.writeFile(wb, `teatre-copia-${stamp()}.xlsx`);
-    showToast(`⬇️ Excel descarregat (${tasks.length} tasques · ${events.length} actes)`);
-  };
+    const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    return new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
 
   function normValue(key, v) {
     if (v instanceof Date) {
