@@ -920,7 +920,8 @@ function bootApp(cfg) {
   let targetMigrateYear = today.getFullYear() + 1;
 
   // ── UTILS ──────────────────────────────────────────
-  function toISO(d) { return d.toISOString().split('T')[0]; }
+  // Local calendar date (toISOString would give the UTC date, a day early just after midnight in Spain)
+  function toISO(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
   function fmtDate(iso) {
     if (!iso) return '';
     const [y,m,d] = iso.split('-').map(Number);
