@@ -589,14 +589,22 @@
 
       <div style="margin-top:20px">
         <div style="font-size:0.75rem;color:var(--danger);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">⏪ Revertir migració</div>
-        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;line-height:1.6">Restaura les dades d'una còpia. Abans es desa una còpia de les dades actuals, i no s'esborra res fins que la restauració ha anat bé.</p>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;line-height:1.6">Recupera les tasques i actes d'una còpia. No s'esborra mai res: el que s'hagi creat després es manté, i abans es desa una còpia de l'estat actual. Les còpies de cada any són permanents i no es poden eliminar.</p>
         <div id="revertList" style="display:flex;flex-direction:column;gap:8px"></div>
       </div>
 
       <div style="margin-top:20px">
-        <div style="font-size:0.75rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">⬇️ Còpia a l'ordinador</div>
-        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;line-height:1.6">Descarrega totes les tasques, actes, llocs, documents, idees i còpies en un fitxer. Guarda'l en un lloc segur de tant en tant.</p>
-        <button class="btn" style="width:100%;padding:14px;font-size:0.9rem;background:rgba(232,184,109,0.12);color:var(--accent);border:1px solid rgba(232,184,109,0.25)" onclick="downloadBackup()">⬇️ Descarregar còpia (JSON)</button>
+        <div style="font-size:0.75rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">💾 Còpies de seguretat</div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;line-height:1.6">Descarrega-ho tot en un Excel (una pestanya per a tasques, actes, llocs, documents, idees i l'historial de cada any) o en JSON. Pots editar l'Excel i tornar-lo a carregar: només s'afegeixen o s'actualitzen elements, mai no s'esborra res.</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn" style="width:100%;padding:14px;font-size:0.9rem;background:rgba(232,184,109,0.12);color:var(--accent);border:1px solid rgba(232,184,109,0.25)" onclick="saveManualBackup()">💾 Desar còpia ara a l'historial</button>
+          <div style="display:flex;gap:8px">
+            <button class="btn" style="flex:1;padding:14px;font-size:0.9rem;background:rgba(232,184,109,0.12);color:var(--accent);border:1px solid rgba(232,184,109,0.25)" onclick="downloadExcel()">⬇️ Excel</button>
+            <button class="btn" style="flex:1;padding:14px;font-size:0.9rem;background:rgba(232,184,109,0.12);color:var(--accent);border:1px solid rgba(232,184,109,0.25)" onclick="downloadBackup()">⬇️ JSON</button>
+          </div>
+          <button class="btn" style="width:100%;padding:14px;font-size:0.9rem;background:var(--surface2);color:var(--text);border:1px solid rgba(255,255,255,0.1)" onclick="document.getElementById('importFile').click()">⬆️ Carregar còpia (Excel o JSON)</button>
+          <input type="file" id="importFile" accept=".xlsx,.xls,.json" style="display:none" onchange="importBackupFile(this)">
+        </div>
       </div>
     </div>
 
@@ -802,11 +810,11 @@
 <div class="overlay" id="modalConfirmDelete" onclick="closeOnOverlay(event,&#39;modalConfirmDelete&#39;)">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-title">⚠️ Confirmar eliminació</div>
+    <div class="modal-title" id="confirmTitle">⚠️ Confirmar eliminació</div>
     <div id="confirmDeleteText" style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:16px">Segur que vols eliminar aquest element?</div>
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closeModal(&#39;modalConfirmDelete&#39;)">Cancel·lar</button>
-      <button class="btn" style="background:rgba(248,113,113,0.2);color:var(--danger);border:1px solid rgba(248,113,113,0.3)" onclick="confirmDeleteExecute()">🗑 Eliminar</button>
+      <button class="btn" id="confirmBtn" style="background:rgba(248,113,113,0.2);color:var(--danger);border:1px solid rgba(248,113,113,0.3)" onclick="confirmDeleteExecute()">🗑 Eliminar</button>
     </div>
   </div>
 </div>
@@ -1296,8 +1304,10 @@ function bootApp(cfg) {
 
   // ── CONFIRM DELETE ─────────────────────────────────
   let _pendingDelete = null;
-  function showConfirmDelete(msg, fn) {
+  function showConfirmDelete(msg, fn, opts) {
     _pendingDelete = fn;
+    document.getElementById('confirmTitle').textContent = (opts && opts.title) || '⚠️ Confirmar eliminació';
+    document.getElementById('confirmBtn').textContent   = (opts && opts.btn)   || '🗑 Eliminar';
     document.getElementById('confirmDeleteText').innerHTML = msg;
     document.getElementById('modalConfirmDelete').classList.add('open');
   }
@@ -1723,6 +1733,165 @@ function bootApp(cfg) {
     showToast(`⬇️ Còpia descarregada (${tasks.length} tasques · ${events.length} actes)`);
   };
 
+  // ── EXCEL / IMPORT ─────────────────────────────────
+  const BACKUP_SHEETS = [
+    { sheet: 'Tasques',   col: 'tasks',  get: () => tasks,
+      cols: ['id','name','date','time','duration','place','prio','tag','done','createdByName'] },
+    { sheet: 'Actes',     col: 'events', get: () => events,
+      cols: ['id','name','date','time','duration','place','createdByName'] },
+    { sheet: 'Llocs',     col: 'llocs',  get: () => llocs,  cols: ['id','name'] },
+    { sheet: 'Documents', col: 'docs',   get: () => docs,   cols: ['id','name','url','type','desc','hidden','createdByName'] },
+    { sheet: 'Idees',     col: 'ideas',  get: () => ideas,  cols: ['id','title','desc','createdByName'] },
+  ];
+  const BOOL_FIELDS = ['done','hidden'];
+  const SKIP_FIELDS = ['createdAt','restoredFrom','restoredBy'];
+
+  function loadXLSX() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    return new Promise((ok, ko) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      s.onload = () => ok(window.XLSX);
+      s.onerror = () => ko(new Error('No s\'ha pogut carregar la llibreria d\'Excel'));
+      document.head.appendChild(s);
+    });
+  }
+
+  function toCell(v) {
+    if (v === undefined || v === null) return '';
+    if (typeof v === 'object' && typeof v.toDate === 'function') return v.toDate().toISOString();
+    if (typeof v === 'object') return JSON.stringify(v);
+    return v;
+  }
+
+  function stamp() {
+    const d = new Date(), p = x => String(x).padStart(2,'0');
+    return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+  }
+
+  window.downloadExcel = async function() {
+    if (!isAdmin()) return;
+    let XLSX;
+    try { XLSX = await loadXLSX(); } catch (e) { showToast('❌ ' + e.message); return; }
+    const wb = XLSX.utils.book_new();
+    for (const s of BACKUP_SHEETS) {
+      const items = s.get();
+      const extra = [...new Set(items.flatMap(o => Object.keys(o)))]
+        .filter(k => !s.cols.includes(k) && !SKIP_FIELDS.includes(k) && k !== 'createdBy');
+      const cols = [...s.cols, ...extra];
+      const rows = items.map(o => Object.fromEntries(cols.map(c => [c, toCell(o[c])])));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows, { header: cols }), s.sheet);
+    }
+    // Year-by-year record (read only: it is not loaded back)
+    const hist = [];
+    for (const h of historySnapshots) {
+      const when = h.savedAt?.toDate ? h.savedAt.toDate().toISOString() : '';
+      for (const t of (h.tasks||[]))  hist.push({ copia: h.id, any: h.year, desat: when, motiu: h.reason||'', tipus: 'tasca', id: t.id, name: t.name, date: t.date, time: t.time, place: t.place, done: t.done });
+      for (const e of (h.events||[])) hist.push({ copia: h.id, any: h.year, desat: when, motiu: h.reason||'', tipus: 'acte',  id: e.id, name: e.name, date: e.date, time: e.time, place: e.place, done: '' });
+    }
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(hist, { header: ['copia','any','desat','motiu','tipus','id','name','date','time','place','done'] }), 'Historial');
+    XLSX.writeFile(wb, `teatre-copia-${stamp()}.xlsx`);
+    showToast(`⬇️ Excel descarregat (${tasks.length} tasques · ${events.length} actes)`);
+  };
+
+  function normValue(key, v) {
+    if (v instanceof Date) {
+      const p = x => String(x).padStart(2,'0');
+      return key === 'time' ? `${p(v.getHours())}:${p(v.getMinutes())}`
+                            : `${v.getFullYear()}-${p(v.getMonth()+1)}-${p(v.getDate())}`;
+    }
+    if (BOOL_FIELDS.includes(key)) {
+      if (typeof v === 'boolean') return v;
+      return ['true','sí','si','1','x','fet','yes'].includes(String(v).trim().toLowerCase());
+    }
+    if (v === undefined || v === null) return '';
+    return typeof v === 'number' ? String(v) : String(v).trim();
+  }
+
+  // Turns rows into {id, data}. Rows with no name/title are ignored.
+  function normRows(rows) {
+    return (rows||[]).map(r => {
+      const data = {};
+      for (const [k, v] of Object.entries(r)) {
+        if (k === 'id' || SKIP_FIELDS.includes(k) || k.startsWith('__')) continue;
+        data[k] = normValue(k, v);
+      }
+      return { id: String(r.id || '').trim(), data };
+    }).filter(r => (r.data.name || r.data.title));
+  }
+
+  async function parseBackupFile(file) {
+    const out = {};
+    if (/\.json$/i.test(file.name)) {
+      const j = JSON.parse(await file.text());
+      for (const s of BACKUP_SHEETS) out[s.col] = normRows(j[s.col]);
+    } else {
+      const XLSX = await loadXLSX();
+      const wb = XLSX.read(await file.arrayBuffer(), { cellDates: true });
+      for (const s of BACKUP_SHEETS) {
+        const ws = wb.Sheets[s.sheet];
+        out[s.col] = ws ? normRows(XLSX.utils.sheet_to_json(ws, { defval: '' })) : [];
+      }
+    }
+    return out;
+  }
+
+  window.importBackupFile = async function(input) {
+    if (!isAdmin()) return;
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    let parsed;
+    try { parsed = await parseBackupFile(file); }
+    catch (e) { console.error(e); showToast('❌ No s\'ha pogut llegir l\'arxiu'); return; }
+
+    const existing = Object.fromEntries(BACKUP_SHEETS.map(s => [s.col, new Set(s.get().map(o => o.id))]));
+    let total = 0, nNew = 0;
+    const lines = BACKUP_SHEETS.map(s => {
+      const rows = parsed[s.col];
+      const neu = rows.filter(r => !r.id || !existing[s.col].has(r.id)).length;
+      total += rows.length; nNew += neu;
+      return rows.length ? `${s.sheet}: <strong>${rows.length}</strong> (${neu} noves, ${rows.length-neu} a actualitzar)` : '';
+    }).filter(Boolean);
+    if (!total) { showToast('ℹ️ L\'arxiu no té cap element per carregar'); return; }
+
+    showConfirmDelete(
+      `Carregar <strong>${file.name}</strong>?<br><br>${lines.join('<br>')}<br><br>Només s'afegeixen o s'actualitzen elements. <strong>No s'esborra res</strong>, i abans es desa una còpia de l'estat actual.`,
+      () => executeImport(parsed),
+      { title: '⬆️ Carregar còpia', btn: '⬆️ Carregar' }
+    );
+  };
+
+  async function executeImport(parsed) {
+    if (!isAdmin()) return;
+    showToast('⏳ Carregant…');
+    try {
+      if (tasks.length || events.length) await saveHistorySnapshot(detectBaseYear(), 'abans de carregar un arxiu');
+      const ops = [];
+      for (const s of BACKUP_SHEETS) {
+        const have = new Set(s.get().map(o => o.id));
+        for (const r of parsed[s.col]) {
+          const ref = r.id ? doc(db, s.col, r.id) : doc(collection(db, s.col));
+          const isNew = !r.id || !have.has(r.id);
+          const data = { ...r.data };
+          if (isNew) {
+            data.createdAt = serverTimestamp();
+            data.createdBy = currentUser.uid;
+            if (!data.createdByName) data.createdByName = currentUser.displayName;
+            if (s.col === 'tasks' && data.done === undefined) data.done = false;
+            if (s.col === 'docs'  && data.hidden === undefined) data.hidden = false;
+          }
+          ops.push(setDoc(ref, data, { merge: true }));
+        }
+      }
+      await Promise.all(ops);
+      showToast(`✅ Carregats ${ops.length} elements. No s'ha esborrat res.`);
+    } catch (err) {
+      console.error(err);
+      showToast(`❌ Error en carregar: ${err.code || err.message}`);
+    }
+  }
+
   window.changeTargetYear = function(delta) {
     targetMigrateYear += delta;
     if (targetMigrateYear < today.getFullYear()) targetMigrateYear = today.getFullYear();
@@ -1884,9 +2053,6 @@ function bootApp(cfg) {
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
-            ${isAdmin() ? `<button onclick="event.stopPropagation();deleteHistoryItem('${snap.id}')"
-              style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.9rem;padding:4px 6px;transition:color 0.2s"
-              onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--muted)'">🗑</button>` : ''}
             <div id="hist-arrow-${snap.id}" style="color:var(--muted);font-size:1.2rem;transition:transform 0.2s">›</div>
           </div>
         </div>
@@ -1936,17 +2102,18 @@ function bootApp(cfg) {
     arrow.style.transform = open ? 'rotate(90deg)' : '';
   };
 
-  window.deleteHistoryItem = function(id) {
+  // History copies are permanent: they can't be deleted from the app (and the Firestore rules forbid it).
+
+  window.saveManualBackup = async function() {
     if (!isAdmin()) return;
-    const snap = historySnapshots.find(s=>s.id===id);
-    const year = snap ? snap.year : id;
-    showConfirmDelete(
-      `Eliminar la còpia de seguretat de l'any <strong>${year}</strong>? Aquesta acció no es pot desfer.`,
-      async () => {
-        await deleteDoc(doc(db,'history',String(id)));
-        showToast(`🗑 Còpia ${year} eliminada`);
-      }
-    );
+    if (!tasks.length && !events.length) { showToast('ℹ️ No hi ha tasques ni actes per desar.'); return; }
+    try {
+      await saveHistorySnapshot(detectBaseYear(), 'còpia manual');
+      showToast(`💾 Còpia desada (${tasks.length} tasques · ${events.length} actes)`);
+    } catch (err) {
+      console.error(err);
+      showToast(`❌ No s'ha pogut desar la còpia: ${err.code || err.message}`);
+    }
   };
 
   function renderRevertList() {
@@ -1980,8 +2147,9 @@ function bootApp(cfg) {
       return;
     }
     showConfirmDelete(
-      `Revertir a la còpia del <strong>${snap.year}</strong> (${(snap.tasks||[]).length} tasques · ${(snap.events||[]).length} actes)?<br><br>Abans es desarà una còpia de les dades actuals, i només s'esborrarà res quan la restauració hagi anat bé.`,
-      () => executeRevert(snap)
+      `Revertir a la còpia del <strong>${snap.year}</strong> (${(snap.tasks||[]).length} tasques · ${(snap.events||[]).length} actes)?<br><br>Les tasques i actes de la còpia recuperaran les dades d'aquell moment. <strong>No s'esborra res</strong>: el que s'hagi creat després es manté, i abans es desa una còpia de l'estat actual.`,
+      () => executeRevert(snap),
+      { title: '⏪ Revertir', btn: '⏪ Revertir' }
     );
   };
 
@@ -2005,23 +2173,16 @@ function bootApp(cfg) {
         ...snapEvents.map(e => setDoc(doc(db,'events',e.id), { ...e, createdBy: e.createdBy || currentUser.uid, ...restoreMeta }))
       ]);
 
-      // 3. Check that everything is really there
+      // 3. Check that everything is really there. Nothing is ever deleted:
+      //    items created after the copy simply stay.
       const [tSnap, eSnap] = await Promise.all([getDocs(collection(db,'tasks')), getDocs(collection(db,'events'))]);
       const tIds = new Set(tSnap.docs.map(d=>d.id)), eIds = new Set(eSnap.docs.map(d=>d.id));
       const missing = snapTasks.filter(t=>!tIds.has(t.id)).length + snapEvents.filter(e=>!eIds.has(e.id)).length;
       if (missing) {
-        showToast(`❌ Falten ${missing} elements per restaurar. No s'ha esborrat res.`);
+        showToast(`❌ Falten ${missing} elements per restaurar. Torna-ho a provar.`);
         return;
       }
-
-      // 4. Only now remove the docs that are not in the copy
-      const keepT = new Set(snapTasks.map(t=>t.id)), keepE = new Set(snapEvents.map(e=>e.id));
-      await Promise.all([
-        ...tSnap.docs.filter(d=>!keepT.has(d.id)).map(d => deleteDoc(d.ref)),
-        ...eSnap.docs.filter(d=>!keepE.has(d.id)).map(d => deleteDoc(d.ref))
-      ]);
-
-      showToast(`✅ Restaurat a ${snap.year}!`);
+      showToast(`✅ Restaurat a ${snap.year}! No s'ha esborrat res.`);
     } catch (err) {
       console.error(err);
       showToast(`❌ Error en revertir: ${err.code || err.message}. No s'ha esborrat res.`);
