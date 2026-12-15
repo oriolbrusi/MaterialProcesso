@@ -6,7 +6,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#ffffff">
-  <title>Associació de Teatre</title>
+  <title>Material Professional Avançat</title>
+  <link rel="icon" type="image/png" href="https://laprocesso.cat/cdn/shop/files/favicon_la_processo.png?width=288">
+  <link rel="apple-touch-icon" href="https://laprocesso.cat/cdn/shop/files/favicon_la_processo.png?width=288">
+  <meta name="apple-mobile-web-app-title" content="Material">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&family=Assistant:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -44,6 +47,7 @@
     }
     #loginScreen.hidden { display: none; }
     .login-logo { font-size: 4rem; }
+    .login-logo img, .brand-logo { display:block; object-fit:contain; }
     .login-title {
       font-family: 'Josefin Sans', sans-serif; font-size: 2rem; font-weight: 900;
       text-align: center; line-height: 1.2;
@@ -103,6 +107,8 @@
     }
     .header-title { font-family: 'Josefin Sans', sans-serif; font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
     .header-title span { color: var(--accent); }
+    .header-title { display:flex; align-items:center; gap:8px; }
+    .header-title span { font-size: 0.95rem; line-height: 1.15; font-weight: 600; max-width: 150px; }
     .header-right { display: flex; align-items: center; gap: 10px; }
     .header-date { font-size: 0.75rem; color: var(--muted); font-weight: 300; }
     .user-avatar {
@@ -329,15 +335,15 @@
 
 <!-- LOADING -->
 <div id="loadingScreen" class="hidden">
-  <div style="font-size:3rem">🎭</div>
+  <img src="https://laprocesso.cat/cdn/shop/files/favicon_la_processo.png?width=288" alt="" style="width:64px;height:64px;object-fit:contain">
   <div class="spinner"></div>
   <div class="loading-text">Connectant…</div>
 </div>
 
 <!-- LOGIN -->
 <div id="loginScreen" class="">
-  <div class="login-logo">🎭</div>
-  <div class="login-title">Associació de<br><span>Teatre</span></div>
+  <div class="login-logo"><img src="https://laprocesso.cat/cdn/shop/files/favicon_la_processo.png?width=288" alt="La Processó de Verges" style="width:88px;height:88px"></div>
+  <div class="login-title">Material Professional<br><span>Avançat</span></div>
   <div class="login-sub">Inicia sessió per accedir a la plataforma</div>
   <button class="btn-google" onclick="signInWithGoogle()">
     <svg class="google-icon" viewBox="0 0 24 24">
@@ -384,7 +390,7 @@
 <!-- HEADER -->
 <header class="header" id="mainHeader" style="display:none">
   <div>
-    <div class="header-title">🎭 <span>Teatre</span></div>
+    <div class="header-title"><img class="brand-logo" src="https://laprocesso.cat/cdn/shop/files/favicon_la_processo.png?width=288" alt="" style="width:30px;height:30px"><span>Material Professional Avançat</span></div>
     <div class="header-date" id="headerDate">Dimarts, 19 mai</div>
   </div>
   <div class="header-right">
@@ -476,7 +482,7 @@
 
       <div style="background:var(--surface);border-radius:var(--radius);padding:18px;border:1px solid rgba(26,27,24,0.08);margin-bottom:12px">
         <div style="font-size:0.75rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:14px">🎭 Identitat</div>
-        <div class="field"><label>Nom de l'associació</label><input id="cfg-appName" type="text" placeholder="Associació de Teatre"></div>
+        <div class="field"><label>Nom de l'associació</label><input id="cfg-appName" type="text" placeholder="Material Professional Avançat"></div>
         <div class="field" style="margin-bottom:0"><label>Missatge de benvinguda</label>
           <textarea id="cfg-welcome" style="width:100%;padding:12px 14px;background:var(--surface2);border:1.5px solid rgba(26,27,24,0.1);border-radius:4px;color:var(--text);font-family:&#39;Assistant&#39;, sans-serif;font-size:0.9rem;outline:none;resize:none;height:80px" placeholder="Benvinguts a la nostra plataforma!"></textarea>
         </div>
@@ -520,7 +526,7 @@
       <div style="background:var(--surface);border-radius:var(--radius);padding:18px;border:1px solid rgba(26,27,24,0.08);margin-bottom:12px">
         <div style="font-size:0.75rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:14px">🖼 Logotip</div>
         <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px">
-          <div id="logoPreview" style="width:64px;height:64px;border-radius:4px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:2rem;border:2px dashed rgba(26,27,24,0.13);overflow:hidden">🎭</div>
+          <div id="logoPreview" style="width:64px;height:64px;border-radius:4px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:2rem;border:2px dashed rgba(26,27,24,0.13);overflow:hidden"><img src="https://laprocesso.cat/cdn/shop/files/favicon_la_processo.png?width=288" style="width:100%;height:100%;object-fit:contain"></div>
           <div style="flex:1">
             <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;line-height:1.5">Puja una imatge o escriu un emoji com a logotip</div>
             <input type="file" id="cfg-logoFile" accept="image/*" style="display:none" onchange="handleLogoUpload(this)">
@@ -548,7 +554,7 @@
             <option value="Cinzel">Cinzel (teatral)</option>
           </select>
         </div>
-        <div id="fontPreviewText" style="margin-top:12px;font-size:1.6rem;font-weight:700;color:var(--accent);line-height:1.2;transition:font-family 0.3s">Associació de Teatre</div>
+        <div id="fontPreviewText" style="margin-top:12px;font-size:1.6rem;font-weight:700;color:var(--accent);line-height:1.2;transition:font-family 0.3s">Material Professional Avançat</div>
       </div>
 
       <button class="btn btn-primary" style="width:100%;padding:16px;font-size:1rem" onclick="saveAppSettings()">💾 Desar configuració</button>
@@ -1441,7 +1447,8 @@ function bootApp(cfg) {
       const snap = await getDoc(doc(db,'appConfig','main'));
       if (snap.exists()) {
         const d = snap.data();
-        if (d.appName)    document.getElementById('cfg-appName').value    = d.appName;
+        const brandOk = (d.styleV||0) >= 2;
+        if (brandOk && d.appName)    document.getElementById('cfg-appName').value    = d.appName;
         if (d.welcome)    document.getElementById('cfg-welcome').value    = d.welcome;
         if ((d.styleV||0) >= 2 && d.accent)   { document.getElementById('cfg-accent').value     = d.accent;  document.getElementById('cfg-accent-val').textContent  = d.accent; }
         if ((d.styleV||0) >= 2 && d.accent2)  { document.getElementById('cfg-accent2').value    = d.accent2; document.getElementById('cfg-accent2-val').textContent = d.accent2; }
@@ -1449,9 +1456,9 @@ function bootApp(cfg) {
         if (d.facebook)   document.getElementById('cfg-facebook').value   = d.facebook;
         if (d.web)        document.getElementById('cfg-web').value        = d.web;
         if (d.email)      document.getElementById('cfg-email').value      = d.email;
-        if (d.logoEmoji)  document.getElementById('cfg-logoEmoji').value  = d.logoEmoji;
+        if (brandOk && d.logoEmoji)  document.getElementById('cfg-logoEmoji').value  = d.logoEmoji;
         if ((d.styleV||0) >= 2 && d.font)       document.getElementById('cfg-font').value       = d.font;
-        if (d.logoEmoji || d.logo) {
+        if (brandOk && (d.logoEmoji || d.logo)) {
           const prev = document.getElementById('logoPreview');
           if (prev) prev.innerHTML = d.logo ? `<img src="${d.logo}" style="width:100%;height:100%;object-fit:cover">` : d.logoEmoji;
         }
@@ -1461,20 +1468,25 @@ function bootApp(cfg) {
     } catch(e) {}
   }
 
+  const APP_NAME = 'Material Professional Avançat';
+  const LOGO_URL = 'https://laprocesso.cat/cdn/shop/files/favicon_la_processo.png?width=288';
+
   function applySettingsToUI(d) {
-    const logoStr = d.logo ? `<img src="${d.logo}" style="width:28px;height:28px;border-radius:6px;object-fit:cover">` : (d.logoEmoji || '🎭');
-    if (d.appName || d.logoEmoji || d.logo) {
-      document.title = d.appName || 'Associació de Teatre';
-      const t = document.querySelector('.header-title');
-      if (t) t.innerHTML = `${logoStr} <span>${d.appName || 'Teatre'}</span>`;
-      const lt = document.querySelector('.login-title');
-      if (lt) {
-        const parts = (d.appName || 'Associació de Teatre').split(' ');
-        lt.innerHTML = `${parts.slice(0,-1).join(' ')}<br><span>${parts.slice(-1)}</span>`;
-      }
-      const loginLogo = document.querySelector('.login-logo');
-      if (loginLogo) loginLogo.innerHTML = d.logo ? `<img src="${d.logo}" style="width:64px;height:64px;border-radius:4px;object-fit:cover">` : (d.logoEmoji || '🎭');
+    // Name/logo saved before the rebrand (no styleV) are ignored
+    const brandOk = (d.styleV || 0) >= 2;
+    const name = (brandOk && d.appName) || APP_NAME;
+    const logoSrc = brandOk && d.logo ? d.logo : (brandOk && d.logoEmoji ? null : LOGO_URL);
+    const logoStr = logoSrc ? `<img class="brand-logo" src="${logoSrc}" alt="" style="width:30px;height:30px">` : d.logoEmoji;
+    document.title = name;
+    const t = document.querySelector('.header-title');
+    if (t) t.innerHTML = `${logoStr}<span>${name}</span>`;
+    const lt = document.querySelector('.login-title');
+    if (lt) {
+      const parts = name.split(' ');
+      lt.innerHTML = parts.length > 1 ? `${parts.slice(0,-1).join(' ')}<br><span>${parts.slice(-1)}</span>` : `<span>${name}</span>`;
     }
+    const loginLogo = document.querySelector('.login-logo');
+    if (loginLogo) loginLogo.innerHTML = logoSrc ? `<img src="${logoSrc}" alt="" style="width:88px;height:88px">` : d.logoEmoji;
     if (d.welcome) {
       const lsub = document.querySelector('.login-sub');
       if (lsub) lsub.textContent = d.welcome;
@@ -1565,7 +1577,7 @@ function bootApp(cfg) {
   window.previewEmoji = function(val) {
     const prev = document.getElementById('logoPreview');
     if (prev && val) prev.innerHTML = val;
-    else if (prev) prev.innerHTML = '🎭';
+    else if (prev) prev.innerHTML = `<img src="${LOGO_URL}" style="width:100%;height:100%;object-fit:contain">`;
   };
 
   window.previewFont = function(fontName) {
