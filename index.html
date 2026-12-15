@@ -595,7 +595,7 @@
 
       <div style="margin-top:20px">
         <div style="font-size:0.75rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">💾 Còpies de seguretat</div>
-        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;line-height:1.6">Un sol botó: desa una còpia a l'historial, descarrega un Excel (una pestanya per a tasques, actes, llocs, documents, idees i l'historial de cada any) i un JSON, i puja tots dos a la carpeta <strong>Còpies App Teatre</strong> del teu Google Drive. La primera vegada Google et demanarà permís.</p>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;line-height:1.6">Un sol botó: desa una còpia a l'historial, descarrega un Excel (una pestanya per a tasques, actes, llocs, documents, idees i l'historial de cada any) i un JSON, i puja tots dos al teu Google Drive, a <strong>Còpies App Teatre</strong>, dins d'una carpeta nova amb la data i l'hora de la còpia. La primera vegada Google et demanarà permís.</p>
         <div style="display:flex;flex-direction:column;gap:8px">
           <button class="btn btn-primary" id="btnFullBackup" style="width:100%;padding:16px;font-size:1rem" onclick="makeFullBackup()">💾 Fer còpia de seguretat</button>
           <button class="btn" style="width:100%;padding:14px;font-size:0.9rem;background:var(--surface2);color:var(--text);border:1px solid rgba(255,255,255,0.1)" onclick="document.getElementById('importFile').click()">⬆️ Carregar còpia (Excel o JSON)</button>
@@ -1778,6 +1778,14 @@ function bootApp(cfg) {
     return id;
   }
 
+  async function createDriveFolder(name, parentId) {
+    const made = await driveFetch('https://www.googleapis.com/drive/v3/files?fields=id', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, mimeType: 'application/vnd.google-apps.folder', parents: [parentId] })
+    });
+    return made.id;
+  }
+
   async function uploadToDrive(blob, name, folderId) {
     const boundary = 'teatre' + Date.now();
     const meta = { name, parents: [folderId] };
@@ -1808,7 +1816,9 @@ function bootApp(cfg) {
         try { await saveHistorySnapshot(detectBaseYear(), 'còpia de seguretat'); msgs.push('historial'); }
         catch (e) { console.warn(e); }
       }
-      const name = `teatre-copia-${stamp()}-${new Date().toTimeString().slice(0,5).replace(':','')}`;
+      const hhmm = new Date().toTimeString().slice(0,5);           // "02:01"
+      const name = `teatre-copia-${stamp()}-${hhmm.replace(':','')}`;
+      const subfolderName = `${stamp()} ${hhmm.replace(':','.')}`; // "2026-12-15 02.01"
       const files = [{ blob: buildJsonBlob(), name: name + '.json' }];
       try { files.unshift({ blob: await buildExcelBlob(), name: name + '.xlsx' }); }
       catch (e) { console.warn(e); showToast('⚠️ No s\'ha pogut fer l\'Excel, només el JSON'); }
@@ -1818,9 +1828,10 @@ function bootApp(cfg) {
 
       if (driveOk) {
         try {
-          const folderId = await getDriveFolderId();
+          const rootId = await getDriveFolderId();
+          const folderId = await createDriveFolder(subfolderName, rootId);
           for (const f of files) await uploadToDrive(f.blob, f.name, folderId);
-          msgs.push(`a Drive ("${DRIVE_FOLDER}")`);
+          msgs.push(`a Drive ("${DRIVE_FOLDER}/${subfolderName}")`);
         } catch (e) {
           console.error(e);
           driveOk = false;
