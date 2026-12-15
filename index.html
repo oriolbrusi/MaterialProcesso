@@ -1233,12 +1233,12 @@ function bootApp(cfg) {
       const iso = `${calYear}-${String(calMonthIdx+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
       const dayEvs   = events.filter(e=>e.date===iso);
       const dayTasks = tasks.filter(t=>t.date===iso);
-      // All items sorted: events first, then tasks by priority
+      // All items by time (no time last); same time: actes first, then tasks by priority
       const priOrder = {alta:0, mitja:1, baixa:2};
       const allLabels = [
-        ...dayEvs.map(e=>({cls:'ev', name:e.name, order:-1})),
-        ...dayTasks.map(t=>({cls:`task-${t.prio||'mitja'}${t.done?' done':''}`, name:t.name, order:priOrder[t.prio]??1, done:t.done}))
-      ].sort((a,b)=>a.order-b.order);
+        ...dayEvs.map(e=>({cls:'ev', name:e.name, time:e.time||'', order:-1})),
+        ...dayTasks.map(t=>({cls:`task-${t.prio||'mitja'}${t.done?' done':''}`, name:t.name, time:t.time||'', order:priOrder[t.prio]??1, done:t.done}))
+      ].sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99') || a.order-b.order);
       const labelsHtml = allLabels.map(l=>`<div class="cal-day-label ${l.cls}" style="${l.done?'text-decoration:line-through;opacity:0.5':''};">${l.name}</div>`).join('');
       grid.innerHTML += `
         <div class="cal-day ${iso===todayISO?'today':''} ${iso===selectedDate?'selected':''}"
@@ -1261,8 +1261,10 @@ function bootApp(cfg) {
   function renderDayEvents() {
     const [y,m,d] = selectedDate.split('-').map(Number);
     document.getElementById('calEventsTitle').textContent = `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`;
-    const evs = events.filter(e=>e.date===selectedDate).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
-    const tasksDay = tasks.filter(t=>t.date===selectedDate);
+    const evs = events.filter(e=>e.date===selectedDate).sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
+    const prioRank = {alta:0, mitja:1, baixa:2};
+    const tasksDay = tasks.filter(t=>t.date===selectedDate)
+      .sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99') || (prioRank[a.prio]??1)-(prioRank[b.prio]??1));
     const list = document.getElementById('calEventList');
 
     if (!evs.length && !tasksDay.length) {
@@ -1291,8 +1293,9 @@ function bootApp(cfg) {
       html += `<div style="font-size:0.72rem;color:var(--accent2);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin:${evs.length?'16px':0} 0 8px">Tasques</div>`;
       html += tasksDay.map(t=>`
         <div class="cal-event-card" style="border-color:rgba(26,27,24,0.15)">
-          <div class="cal-event-time" style="color:var(--accent2)">
-            ${{alta:'🔴',mitja:'🟡',baixa:'🟢'}[t.prio]||'🟡'}
+          <div class="cal-event-time" style="color:var(--accent2);display:flex;flex-direction:column;align-items:center;gap:2px">
+            <span>${t.time||'--:--'}</span>
+            <span style="font-size:0.7rem">${{alta:'🔴',mitja:'🟡',baixa:'🟢'}[t.prio]||'🟡'}</span>
           </div>
           <div style="flex:1">
             <div class="cal-event-name ${t.done?'':''}"> ${t.name}</div>
