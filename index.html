@@ -4,33 +4,35 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#1a0a2e">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#ffffff">
   <title>Associació de Teatre</title>
-  <link href="file:///C:/Users/brusi/Downloads/Associaci%C3%B3%20de%20Teatre_files/css2" rel="stylesheet">
-  <link id="dynamicFont" rel="stylesheet" href="./Associació de Teatre_files/teatre-app_8.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&family=Assistant:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link id="dynamicFont" rel="stylesheet" href="data:text/css,">
 
   <style>
     :root {
-      --bg: #0e0720; --surface: #1a0f35; --surface2: #241748;
-      --accent: #e8b86d; --accent2: #c084fc;
-      --text: #f0e8ff; --muted: #8b7aaa;
-      --danger: #f87171; --success: #4ade80;
-      --radius: 16px;
+      --bg: #ffffff; --surface: #f3f3f3; --surface2: #ebebeb;
+      --accent: #b03648; --accent2: #1a1b18;
+      --text: #1a1b18; --muted: #6b6c68;
+      --danger: #c62828; --success: #2e7d32;
+      --radius: 4px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text);
+      font-family: 'Assistant', sans-serif; background: var(--bg); color: var(--text);
       min-height: 100dvh; overflow-x: hidden;
       padding-bottom: calc(80px + var(--safe-bottom));
     }
     body::before {
       content: ''; position: fixed; inset: 0; z-index: 0;
       background:
-        radial-gradient(ellipse 60% 40% at 80% 10%, rgba(192,132,252,0.12) 0%, transparent 60%),
-        radial-gradient(ellipse 50% 50% at 10% 80%, rgba(232,184,109,0.08) 0%, transparent 60%);
+        radial-gradient(ellipse 60% 40% at 80% 10%, rgba(26,27,24,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 10% 80%, rgba(176,54,72,0.08) 0%, transparent 60%);
       pointer-events: none;
     }
 
@@ -43,7 +45,7 @@
     #loginScreen.hidden { display: none; }
     .login-logo { font-size: 4rem; }
     .login-title {
-      font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900;
+      font-family: 'Josefin Sans', sans-serif; font-size: 2rem; font-weight: 900;
       text-align: center; line-height: 1.2;
     }
     .login-title span { color: var(--accent); }
@@ -51,9 +53,9 @@
     .btn-google {
       display: flex; align-items: center; gap: 12px;
       background: white; color: #1a1a2e;
-      border: none; border-radius: 14px;
+      border: none; border-radius:4px;
       padding: 14px 24px; font-size: 0.95rem; font-weight: 600;
-      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      cursor: pointer; font-family: 'Assistant', sans-serif;
       box-shadow: 0 4px 20px rgba(0,0,0,0.3);
       transition: transform 0.15s, box-shadow 0.15s;
     }
@@ -70,11 +72,11 @@
     #configScreen.hidden { display: none; }
     .config-box {
       width: 100%; max-width: 480px;
-      background: var(--surface); border-radius: 24px;
-      padding: 28px; border: 1px solid rgba(255,255,255,0.08);
+      background: var(--surface); border-radius:4px;
+      padding: 28px; border: 1px solid rgba(26,27,24,0.1);
     }
     .config-title {
-      font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700;
+      font-family: 'Josefin Sans', sans-serif; font-size: 1.4rem; font-weight: 700;
       margin-bottom: 6px;
     }
     .config-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 24px; line-height: 1.6; }
@@ -82,12 +84,12 @@
     .config-field label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; }
     .config-field input {
       width: 100%; padding: 11px 14px;
-      background: var(--surface2); border: 1.5px solid rgba(255,255,255,0.08);
-      border-radius: 11px; color: var(--text);
-      font-family: 'DM Sans', sans-serif; font-size: 0.85rem; outline: none;
+      background: var(--surface2); border: 1.5px solid rgba(26,27,24,0.1);
+      border-radius:4px; color: var(--text);
+      font-family: 'Assistant', sans-serif; font-size: 0.85rem; outline: none;
       transition: border-color 0.2s;
     }
-    .config-field input:focus { border-color: rgba(232,184,109,0.5); }
+    .config-field input:focus { border-color: rgba(176,54,72,0.5); }
     .config-hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
     .config-hint a { color: var(--accent); text-decoration: none; }
 
@@ -95,29 +97,29 @@
     .header {
       position: sticky; top: 0; z-index: 50;
       padding: calc(var(--safe-top) + 14px) 20px 14px;
-      background: rgba(14,7,32,0.85); backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.94); backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(26,27,24,0.08);
       display: flex; align-items: center; justify-content: space-between;
     }
-    .header-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
+    .header-title { font-family: 'Josefin Sans', sans-serif; font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
     .header-title span { color: var(--accent); }
     .header-right { display: flex; align-items: center; gap: 10px; }
     .header-date { font-size: 0.75rem; color: var(--muted); font-weight: 300; }
     .user-avatar {
       width: 32px; height: 32px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      background: var(--accent);
       display: flex; align-items: center; justify-content: center;
-      font-size: 0.75rem; font-weight: 700; color: #1a0a2e;
+      font-size: 0.75rem; font-weight: 700; color:#ffffff;
       cursor: pointer; overflow: hidden; flex-shrink: 0;
     }
     .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .role-badge {
-      font-size: 0.65rem; padding: 2px 8px; border-radius: 20px;
+      font-size: 0.65rem; padding: 2px 8px; border-radius:4px;
       font-weight: 600; letter-spacing: 0.03em;
     }
-    .role-badge.admin { background: rgba(232,184,109,0.2); color: var(--accent); border: 1px solid rgba(232,184,109,0.3); }
-    .role-badge.editor { background: rgba(192,132,252,0.2); color: var(--accent2); border: 1px solid rgba(192,132,252,0.3); }
-    .role-badge.viewer { background: rgba(255,255,255,0.06); color: var(--muted); border: 1px solid rgba(255,255,255,0.1); }
+    .role-badge.admin { background: rgba(176,54,72,0.2); color: var(--accent); border: 1px solid rgba(176,54,72,0.3); }
+    .role-badge.editor { background: rgba(26,27,24,0.2); color: var(--accent2); border: 1px solid rgba(26,27,24,0.3); }
+    .role-badge.viewer { background: rgba(26,27,24,0.08); color: var(--muted); border: 1px solid rgba(26,27,24,0.13); }
 
     /* ── SYNC INDICATOR ── */
     .sync-dot {
@@ -131,15 +133,15 @@
     /* ── TABS ── */
     .tabs { display: flex; gap: 8px; padding: 16px 20px 0; position: relative; z-index: 1; }
     .tab {
-      flex: 1; padding: 10px 0; border-radius: 12px; border: 1.5px solid transparent;
+      flex: 1; padding: 10px 0; border-radius:4px; border: 1.5px solid transparent;
       background: var(--surface); color: var(--muted);
-      font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 500;
+      font-family: 'Assistant', sans-serif; font-size: 0.82rem; font-weight: 500;
       cursor: pointer; transition: all 0.2s;
       display: flex; align-items: center; justify-content: center; gap: 5px;
     }
     .tab.active {
-      background: linear-gradient(135deg, rgba(232,184,109,0.15), rgba(192,132,252,0.15));
-      border-color: rgba(232,184,109,0.4); color: var(--accent);
+      background: linear-gradient(135deg, rgba(176,54,72,0.15), rgba(26,27,24,0.15));
+      border-color: rgba(176,54,72,0.4); color: var(--accent);
     }
 
     /* ── CONTENT ── */
@@ -150,13 +152,13 @@
 
     /* ── SECTION HEADER ── */
     .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-    .section-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; }
+    .section-title { font-family: 'Josefin Sans', sans-serif; font-size: 1.5rem; font-weight: 700; }
     .btn-add {
       width: 40px; height: 40px;
-      background: linear-gradient(135deg, var(--accent), #d4973e);
-      border: none; border-radius: 50%; color: #1a0a2e; font-size: 1.4rem; font-weight: 700;
+      background: var(--accent);
+      border: none; border-radius: 50%; color:#ffffff; font-size: 1.4rem; font-weight: 700;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 20px rgba(232,184,109,0.35); transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 20px rgba(176,54,72,0.35); transition: transform 0.15s, box-shadow 0.15s;
     }
     .btn-add:active { transform: scale(0.92); }
     .btn-add:disabled { opacity: 0.3; cursor: not-allowed; }
@@ -165,21 +167,21 @@
     .filter-bar { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
     .filter-bar::-webkit-scrollbar { display: none; }
     .filter-chip {
-      flex-shrink: 0; padding: 6px 14px; border-radius: 20px;
-      border: 1px solid rgba(255,255,255,0.1); background: var(--surface);
+      flex-shrink: 0; padding: 6px 14px; border-radius:4px;
+      border: 1px solid rgba(26,27,24,0.13); background: var(--surface);
       font-size: 0.78rem; color: var(--muted); cursor: pointer; transition: all 0.2s; white-space: nowrap;
     }
-    .filter-chip.active { background: rgba(192,132,252,0.2); border-color: var(--accent2); color: var(--accent2); }
+    .filter-chip.active { background: rgba(26,27,24,0.2); border-color: var(--accent2); color: var(--accent2); }
 
     /* ── TASK CARD ── */
     .task-list { display: flex; flex-direction: column; gap: 10px; }
     .task-card {
       background: var(--surface); border-radius: var(--radius); padding: 14px 16px;
-      border: 1px solid rgba(255,255,255,0.06);
+      border: 1px solid rgba(26,27,24,0.08);
       display: flex; align-items: flex-start; gap: 12px;
       position: relative; overflow: hidden;
     }
-    .task-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:12px; border-radius:10px 0 0 10px; }
+    .task-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:12px; border-radius:4px 0 0 10px; }
     .task-card.prio-alta::before { background: var(--danger); }
     .task-card.prio-mitja::before { background: var(--accent); }
     .task-card.prio-baixa::before { background: var(--success); }
@@ -187,17 +189,17 @@
     .task-card.done .task-name { text-decoration: line-through; }
     .task-check {
       width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.2); background: transparent;
+      border: 2px solid rgba(26,27,24,0.26); background: transparent;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
       transition: all 0.2s; margin-top: 1px;
     }
     .task-check.checked { background: var(--success); border-color: var(--success); }
-    .task-check.checked::after { content:'✓'; color:#0e0720; font-size:0.7rem; font-weight:700; }
+    .task-check.checked::after { content:'✓'; color:#ffffff; font-size:0.7rem; font-weight:700; }
     .task-check.readonly { cursor: default; }
     .task-body { flex: 1; min-width: 0; }
     .task-name { font-size: 0.95rem; font-weight: 500; margin-bottom: 4px; }
     .task-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .task-tag { font-size:0.7rem; padding:2px 8px; border-radius:20px; background:rgba(192,132,252,0.15); color:var(--accent2); border:1px solid rgba(192,132,252,0.2); }
+    .task-tag { font-size:0.7rem; padding:2px 8px; border-radius:4px; background:rgba(26,27,24,0.15); color:var(--accent2); border:1px solid rgba(26,27,24,0.2); }
     .task-date { font-size: 0.72rem; color: var(--muted); }
     .task-date.overdue { color: var(--danger); }
     .task-who { font-size: 0.68rem; color: var(--muted); font-style: italic; }
@@ -210,28 +212,28 @@
 
     /* ── STATS ── */
     .stats-bar { display:flex; gap:10px; margin-bottom:20px; }
-    .stat-card { flex:1; background:var(--surface); border-radius:14px; padding:14px; border:1px solid rgba(255,255,255,0.06); text-align:center; }
-    .stat-num { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:900; line-height:1; background:linear-gradient(135deg,var(--accent),var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .stat-card { flex:1; background:var(--surface); border-radius:4px; padding:14px; border:1px solid rgba(26,27,24,0.08); text-align:center; }
+    .stat-num { font-family:'Josefin Sans', sans-serif; font-size:1.8rem; font-weight:900; line-height:1; background:var(--accent); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
     .stat-label { font-size:0.7rem; color:var(--muted); margin-top:4px; }
 
     /* ── CALENDAR ── */
     .cal-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
-    .cal-month { font-family:'Playfair Display',serif; font-size:1.3rem; font-weight:700; }
-    .cal-btn { width:36px; height:36px; background:var(--surface2); border:none; border-radius:10px; color:var(--text); font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background 0.15s; }
+    .cal-month { font-family:'Josefin Sans', sans-serif; font-size:1.3rem; font-weight:700; }
+    .cal-btn { width:36px; height:36px; background:var(--surface2); border:none; border-radius:4px; color:var(--text); font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background 0.15s; }
     .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:24px; align-items:start; }
     .cal-dow { text-align:center; font-size:0.68rem; color:var(--muted); font-weight:500; padding:4px 0; letter-spacing:0.05em; text-transform:uppercase; }
-    .cal-day { min-height:64px; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:5px; cursor:pointer; font-size:0.85rem; transition:background 0.15s; position:relative; gap:2px; overflow:hidden; }
-    .cal-day.other { color:rgba(255,255,255,0.15); pointer-events:none; }
-    .cal-day.today { background:linear-gradient(135deg,rgba(232,184,109,0.2),rgba(192,132,252,0.15)); border:1.5px solid rgba(232,184,109,0.4); color:var(--accent); font-weight:700; }
-    .cal-day.selected { background:var(--accent); color:#1a0a2e; font-weight:700; }
+    .cal-day { min-height:64px; border-radius:4px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:5px; cursor:pointer; font-size:0.85rem; transition:background 0.15s; position:relative; gap:2px; overflow:hidden; }
+    .cal-day.other { color:rgba(26,27,24,0.2); pointer-events:none; }
+    .cal-day.today { background:linear-gradient(135deg,rgba(176,54,72,0.2),rgba(26,27,24,0.15)); border:1.5px solid rgba(176,54,72,0.4); color:var(--accent); font-weight:700; }
+    .cal-day.selected { background:var(--accent); color:#ffffff; font-weight:700; }
     .cal-day .cal-day-labels { display:flex; flex-direction:column; gap:1px; width:100%; padding:0 2px; overflow:hidden; margin-top:2px; }
     .cal-day .cal-day-label { font-size:0.52rem; line-height:1.3; border-radius:3px; padding:1px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left; font-weight:600; }
-    .cal-day .cal-day-label.ev        { background:rgba(192,132,252,0.25); color:var(--accent2); border-left:2px solid var(--accent2); }
-    .cal-day .cal-day-label.task-alta { background:rgba(248,113,113,0.2);  color:var(--danger);  border-left:2px solid var(--danger); }
-    .cal-day .cal-day-label.task-mitja{ background:rgba(232,184,109,0.2);  color:var(--accent);  border-left:2px solid var(--accent); }
-    .cal-day .cal-day-label.task-baixa{ background:rgba(74,222,128,0.15);  color:var(--success); border-left:2px solid var(--success); }
-    .cal-day.selected .cal-day-label  { background:rgba(26,10,46,0.18); color:rgba(26,10,46,0.85); border-left-color:rgba(26,10,46,0.4); }
-    .cal-event-card { background:var(--surface); border-radius:var(--radius); padding:14px 16px; border:1px solid rgba(255,255,255,0.06); display:flex; gap:14px; align-items:flex-start; }
+    .cal-day .cal-day-label.ev        { background:rgba(26,27,24,0.25); color:var(--accent2); border-left:2px solid var(--accent2); }
+    .cal-day .cal-day-label.task-alta { background:rgba(198,40,40,0.2);  color:var(--danger);  border-left:2px solid var(--danger); }
+    .cal-day .cal-day-label.task-mitja{ background:rgba(176,54,72,0.2);  color:var(--accent);  border-left:2px solid var(--accent); }
+    .cal-day .cal-day-label.task-baixa{ background:rgba(46,125,50,0.15);  color:var(--success); border-left:2px solid var(--success); }
+    .cal-day.selected .cal-day-label  { background:rgba(255,255,255,0.22); color:rgba(255,255,255,0.95); border-left-color:rgba(255,255,255,0.6); }
+    .cal-event-card { background:var(--surface); border-radius:var(--radius); padding:14px 16px; border:1px solid rgba(26,27,24,0.08); display:flex; gap:14px; align-items:flex-start; }
     .cal-event-time { font-size:0.75rem; color:var(--accent); font-weight:500; white-space:nowrap; padding-top:2px; min-width:44px; }
     .cal-event-name { font-size:0.92rem; font-weight:500; }
     .cal-event-place { font-size:0.75rem; color:var(--muted); margin-top:2px; }
@@ -245,56 +247,81 @@
 
     /* ── ADMIN PANEL ── */
     .user-row {
-      background: var(--surface); border-radius: 14px; padding: 14px 16px;
-      border: 1px solid rgba(255,255,255,0.06);
+      background: var(--surface); border-radius:4px; padding: 14px 16px;
+      border: 1px solid rgba(26,27,24,0.08);
       display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
     }
     .user-row-avatar {
       width: 38px; height: 38px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      background: var(--accent);
       display: flex; align-items: center; justify-content: center;
-      font-size: 0.8rem; font-weight: 700; color: #1a0a2e; flex-shrink: 0; overflow: hidden;
+      font-size: 0.8rem; font-weight: 700; color:#ffffff; flex-shrink: 0; overflow: hidden;
     }
     .user-row-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .user-row-info { flex: 1; min-width: 0; }
     .user-row-name { font-size: 0.88rem; font-weight: 500; }
     .user-row-email { font-size: 0.72rem; color: var(--muted); }
     .user-row-select {
-      background: var(--surface2); border: 1px solid rgba(255,255,255,0.1);
-      color: var(--text); border-radius: 8px; padding: 5px 8px;
-      font-family: 'DM Sans', sans-serif; font-size: 0.75rem; outline: none; cursor: pointer;
+      background: var(--surface2); border: 1px solid rgba(26,27,24,0.13);
+      color: var(--text); border-radius:4px; padding: 5px 8px;
+      font-family: 'Assistant', sans-serif; font-size: 0.75rem; outline: none; cursor: pointer;
     }
 
     /* ── MODAL ── */
     .overlay { display:none; position:fixed; inset:0; z-index:100; background:rgba(0,0,0,0.7); backdrop-filter:blur(6px); align-items:flex-end; justify-content:center; }
     .overlay.open { display:flex; animation:fadeIn 0.2s ease; }
     @keyframes fadeIn { from{opacity:0} to{opacity:1} }
-    .modal { width:100%; max-width:480px; background:var(--surface); border-radius:24px 24px 0 0; padding:24px 24px calc(24px + var(--safe-bottom)); border-top:1px solid rgba(255,255,255,0.1); animation:slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+    .modal { width:100%; max-width:480px; background:var(--surface); border-radius:6px 6px 0 0; padding:24px 24px calc(24px + var(--safe-bottom)); border-top:1px solid rgba(26,27,24,0.13); animation:slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1); }
     @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
-    .modal-handle { width:36px; height:4px; border-radius:2px; background:rgba(255,255,255,0.2); margin:0 auto 20px; }
-    .modal-title { font-family:'Playfair Display',serif; font-size:1.2rem; font-weight:700; margin-bottom:20px; }
+    .modal-handle { width:36px; height:4px; border-radius:2px; background:rgba(26,27,24,0.26); margin:0 auto 20px; }
+    .modal-title { font-family:'Josefin Sans', sans-serif; font-size:1.2rem; font-weight:700; margin-bottom:20px; }
     .field { margin-bottom:16px; }
     .field label { display:block; font-size:0.78rem; color:var(--muted); margin-bottom:6px; font-weight:500; letter-spacing:0.04em; text-transform:uppercase; }
-    .field input, .field select, .field textarea { width:100%; padding:12px 14px; background:var(--surface2); border:1.5px solid rgba(255,255,255,0.08); border-radius:12px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:0.9rem; outline:none; transition:border-color 0.2s; -webkit-appearance:none; }
-    .field input:focus, .field select:focus { border-color:rgba(232,184,109,0.5); }
-    .field select option { background:#1a0f35; }
+    .field input, .field select, .field textarea { width:100%; padding:12px 14px; background:var(--surface2); border:1.5px solid rgba(26,27,24,0.1); border-radius:4px; color:var(--text); font-family:'Assistant', sans-serif; font-size:0.9rem; outline:none; transition:border-color 0.2s; -webkit-appearance:none; }
+    .field input:focus, .field select:focus { border-color:rgba(176,54,72,0.5); }
+    .field select option { background:#f3f3f3; }
     .fields-row { display:flex; gap:10px; }
     .fields-row .field { flex:1; }
     .modal-actions { display:flex; gap:10px; margin-top:20px; }
-    .btn { flex:1; padding:14px; border-radius:14px; border:none; font-family:'DM Sans',sans-serif; font-size:0.9rem; font-weight:600; cursor:pointer; transition:all 0.15s; }
-    .btn-primary { background:linear-gradient(135deg,var(--accent),#d4973e); color:#1a0a2e; box-shadow:0 4px 16px rgba(232,184,109,0.25); }
+    .btn { flex:1; padding:14px; border-radius:4px; border:none; font-family:'Assistant', sans-serif; font-size:0.9rem; font-weight:600; cursor:pointer; transition:all 0.15s; }
+    .btn-primary { background:var(--accent); color:#ffffff; box-shadow:0 4px 16px rgba(176,54,72,0.25); }
     .btn-primary:active { transform:scale(0.97); }
-    .btn-ghost { background:rgba(255,255,255,0.06); color:var(--muted); }
+    .btn-ghost { background:rgba(26,27,24,0.08); color:var(--muted); }
 
     /* ── TOAST ── */
-    .toast { position:fixed; bottom:calc(90px + var(--safe-bottom)); left:50%; transform:translateX(-50%); background:var(--surface2); color:var(--text); padding:12px 20px; border-radius:20px; font-size:0.85rem; font-weight:500; border:1px solid rgba(255,255,255,0.1); box-shadow:0 8px 32px rgba(0,0,0,0.4); z-index:200; white-space:nowrap; animation:fadeUp 0.3s ease; }
+    .toast { position:fixed; bottom:calc(90px + var(--safe-bottom)); left:50%; transform:translateX(-50%); background:var(--surface2); color:var(--text); padding:12px 20px; border-radius:4px; font-size:0.85rem; font-weight:500; border:1px solid rgba(26,27,24,0.13); box-shadow:0 8px 32px rgba(0,0,0,0.4); z-index:200; white-space:nowrap; animation:fadeUp 0.3s ease; }
 
     /* ── LOADING ── */
     #loadingScreen { position:fixed; inset:0; z-index:400; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; }
     #loadingScreen.hidden { display:none; }
-    .spinner { width:36px; height:36px; border:3px solid rgba(232,184,109,0.2); border-top-color:var(--accent); border-radius:50%; animation:spin 0.8s linear infinite; }
+    .spinner { width:36px; height:36px; border:3px solid rgba(176,54,72,0.2); border-top-color:var(--accent); border-radius:50%; animation:spin 0.8s linear infinite; }
     @keyframes spin { to{transform:rotate(360deg)} }
     .loading-text { font-size:0.85rem; color:var(--muted); }
+    /* ── ESTIL LA PROCESSÓ (laprocesso.cat) ── */
+    body { font-family: 'Assistant', sans-serif; letter-spacing: 0.01em; }
+    body::before { display: none; }
+    .header-title, .section-title, .modal-title, .cal-month, .login-title,
+    .config-title, .stat-num, .cal-events-title, #targetYearDisplay {
+      font-family: 'Josefin Sans', sans-serif; letter-spacing: 0.02em;
+    }
+    .header-title, .section-title, .login-title { font-weight: 600; }
+    .header { border-bottom: 1px solid rgba(26,27,24,0.1); }
+    .btn, .tab, .btn-google {
+      font-family: 'Josefin Sans', sans-serif; text-transform: uppercase;
+      letter-spacing: 0.14em; font-weight: 600;
+    }
+    .btn { font-size: 0.78rem; }
+    .tab { font-size: 0.72rem; letter-spacing: 0.08em; }
+    .btn-primary { background: var(--accent2); color: #ffffff; box-shadow: none; }
+    .btn-primary:disabled { opacity: 0.35; }
+    .tab.active { background: var(--accent2); color: #ffffff; border-color: var(--accent2); }
+    .btn-google { background: #ffffff; color: var(--text); border: 1px solid rgba(26,27,24,0.25); box-shadow: none; }
+    .overlay { background: rgba(26,27,24,0.55); }
+    .modal { border-top: none; box-shadow: 0 -8px 30px rgba(26,27,24,0.12); }
+    .field label { font-family: 'Josefin Sans', sans-serif; text-transform: uppercase; letter-spacing: 0.12em; }
+    .stat-num { color: var(--accent); -webkit-text-fill-color: var(--accent); }
+    .cal-day.selected { color: #ffffff; }
+    ::selection { background: rgba(176,54,72,0.25); }
   </style>
 </head>
 <body>
@@ -360,7 +387,7 @@
     <div class="header-date" id="headerDate">Dimarts, 19 mai</div>
   </div>
   <div class="header-right">
-    <button id="btnCanyeta" onclick="addCanyeta()" style="display:none;align-items:center;gap:6px;background:linear-gradient(135deg,var(--accent),#d4973e);border:none;border-radius:12px;padding:8px 12px;cursor:pointer;font-family:&#39;DM Sans&#39;,sans-serif;font-weight:700;color:#1a0a2e;font-size:0.85rem;box-shadow:0 2px 12px rgba(232,184,109,0.35);transition:transform 0.1s,box-shadow 0.1s;flex-shrink:0" onmousedown="this.style.transform=&#39;scale(0.94)&#39;" onmouseup="this.style.transform=&#39;scale(1)&#39;">
+    <button id="btnCanyeta" onclick="addCanyeta()" style="display:none;align-items:center;gap:6px;background:var(--accent);border:none;border-radius:4px;padding:8px 12px;cursor:pointer;font-family:&#39;Assistant&#39;, sans-serif;font-weight:700;color:#ffffff;font-size:0.85rem;box-shadow:0 2px 12px rgba(176,54,72,0.35);transition:transform 0.1s,box-shadow 0.1s;flex-shrink:0" onmousedown="this.style.transform=&#39;scale(0.94)&#39;" onmouseup="this.style.transform=&#39;scale(1)&#39;">
       🍺 Canyetes <span id="canyetaCount" style="font-size:1rem;font-weight:900">0</span>
     </button>
     <span id="syncIndicator" style="font-size:0.72rem;color:var(--muted)"><span class="sync-dot"></span>En línia</span>
@@ -432,7 +459,7 @@
     <div id="adminUsers">
       <p style="font-size:0.82rem;color:var(--muted);margin-bottom:20px;line-height:1.6">Gestiona els rols. Quan algú inicia sessió per primera vegada apareix com a <em>visitant</em>.</p>
       <div id="userList"></div>
-      <div style="background:rgba(192,132,252,0.06);border:1px solid rgba(192,132,252,0.2);border-radius:14px;padding:14px 16px;margin-top:16px">
+      <div style="background:rgba(26,27,24,0.06);border:1px solid rgba(26,27,24,0.2);border-radius:4px;padding:14px 16px;margin-top:16px">
         <div style="font-size:0.78rem;color:var(--accent2);font-weight:500;margin-bottom:6px">👑 Rols</div>
         <div style="font-size:0.78rem;color:var(--muted);line-height:1.8">
           <strong style="color:var(--text)">Admin</strong> → pot editar tot i gestionar usuaris<br>
@@ -446,41 +473,41 @@
     <div id="adminSettings" style="display:none">
       <p style="font-size:0.82rem;color:var(--muted);margin-bottom:20px;line-height:1.6">Personalitza l'app. Els canvis es veuen a tots els membres a l'instant.</p>
 
-      <div style="background:var(--surface);border-radius:var(--radius);padding:18px;border:1px solid rgba(255,255,255,0.06);margin-bottom:12px">
+      <div style="background:var(--surface);border-radius:var(--radius);padding:18px;border:1px solid rgba(26,27,24,0.08);margin-bottom:12px">
         <div style="font-size:0.75rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:14px">🎭 Identitat</div>
         <div class="field"><label>Nom de l'associació</label><input id="cfg-appName" type="text" placeholder="Associació de Teatre"></div>
         <div class="field" style="margin-bottom:0"><label>Missatge de benvinguda</label>
-          <textarea id="cfg-welcome" style="width:100%;padding:12px 14px;background:var(--surface2);border:1.5px solid rgba(255,255,255,0.08);border-radius:12px;color:var(--text);font-family:&#39;DM Sans&#39;,sans-serif;font-size:0.9rem;outline:none;resize:none;height:80px" placeholder="Benvinguts a la nostra plataforma!"></textarea>
+          <textarea id="cfg-welcome" style="width:100%;padding:12px 14px;background:var(--surface2);border:1.5px solid rgba(26,27,24,0.1);border-radius:4px;color:var(--text);font-family:&#39;Assistant&#39;, sans-serif;font-size:0.9rem;outline:none;resize:none;height:80px" placeholder="Benvinguts a la nostra plataforma!"></textarea>
         </div>
       </div>
 
-      <div style="background:var(--surface);border-radius:var(--radius);padding:18px;border:1px solid rgba(255,255,255,0.06);margin-bottom:12px">
+      <div style="background:var(--surface);border-radius:var(--radius);padding:18px;border:1px solid rgba(26,27,24,0.08);margin-bottom:12px">
         <div style="font-size:0.75rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:14px">🎨 Colors</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
           <div class="field" style="margin-bottom:0"><label>Color principal</label>
             <div style="display:flex;align-items:center;gap:10px">
-              <input id="cfg-accent" type="color" value="#e8b86d" style="width:44px;height:44px;border-radius:10px;border:2px solid rgba(255,255,255,0.1);background:none;cursor:pointer;padding:2px" oninput="document.getElementById(&#39;cfg-accent-val&#39;).textContent=this.value">
-              <span id="cfg-accent-val" style="font-size:0.8rem;color:var(--muted)">#e8b86d</span>
+              <input id="cfg-accent" type="color" value="#b03648" style="width:44px;height:44px;border-radius:4px;border:2px solid rgba(26,27,24,0.13);background:none;cursor:pointer;padding:2px" oninput="document.getElementById(&#39;cfg-accent-val&#39;).textContent=this.value">
+              <span id="cfg-accent-val" style="font-size:0.8rem;color:var(--muted)">#b03648</span>
             </div>
           </div>
           <div class="field" style="margin-bottom:0"><label>Color secundari</label>
             <div style="display:flex;align-items:center;gap:10px">
-              <input id="cfg-accent2" type="color" value="#c084fc" style="width:44px;height:44px;border-radius:10px;border:2px solid rgba(255,255,255,0.1);background:none;cursor:pointer;padding:2px" oninput="document.getElementById(&#39;cfg-accent2-val&#39;).textContent=this.value">
-              <span id="cfg-accent2-val" style="font-size:0.8rem;color:var(--muted)">#c084fc</span>
+              <input id="cfg-accent2" type="color" value="#1a1b18" style="width:44px;height:44px;border-radius:4px;border:2px solid rgba(26,27,24,0.13);background:none;cursor:pointer;padding:2px" oninput="document.getElementById(&#39;cfg-accent2-val&#39;).textContent=this.value">
+              <span id="cfg-accent2-val" style="font-size:0.8rem;color:var(--muted)">#1a1b18</span>
             </div>
           </div>
         </div>
         <label style="font-size:0.72rem;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:0.04em;display:block;margin-bottom:8px">Presets ràpids</label>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button onclick="applyPreset(&#39;#e8b86d&#39;,&#39;#c084fc&#39;)" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#e8b86d,#c084fc);border:2px solid rgba(255,255,255,0.2);cursor:pointer" title="Or i Viola"></button>
-          <button onclick="applyPreset(&#39;#f87171&#39;,&#39;#fb923c&#39;)" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#f87171,#fb923c);border:2px solid rgba(255,255,255,0.2);cursor:pointer" title="Vermell i Taronja"></button>
-          <button onclick="applyPreset(&#39;#4ade80&#39;,&#39;#22d3ee&#39;)" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#4ade80,#22d3ee);border:2px solid rgba(255,255,255,0.2);cursor:pointer" title="Verd i Cian"></button>
-          <button onclick="applyPreset(&#39;#60a5fa&#39;,&#39;#a78bfa&#39;)" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#60a5fa,#a78bfa);border:2px solid rgba(255,255,255,0.2);cursor:pointer" title="Blau i Lila"></button>
-          <button onclick="applyPreset(&#39;#f472b6&#39;,&#39;#fb7185&#39;)" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#f472b6,#fb7185);border:2px solid rgba(255,255,255,0.2);cursor:pointer" title="Rosa"></button>
+          <button onclick="applyPreset(&#39;#b03648&#39;,&#39;#1a1b18&#39;)" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#b03648 50%,#1a1b18 50%);border:2px solid rgba(26,27,24,0.15);cursor:pointer" title="La Processó"></button>
+          <button onclick="applyPreset(&#39;#1f4e79&#39;,&#39;#1a1b18&#39;)" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#1f4e79 50%,#1a1b18 50%);border:2px solid rgba(26,27,24,0.15);cursor:pointer" title="Blau"></button>
+          <button onclick="applyPreset(&#39;#2e6b4f&#39;,&#39;#1a1b18&#39;)" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#2e6b4f 50%,#1a1b18 50%);border:2px solid rgba(26,27,24,0.15);cursor:pointer" title="Verd"></button>
+          <button onclick="applyPreset(&#39;#9a6b1f&#39;,&#39;#1a1b18&#39;)" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#9a6b1f 50%,#1a1b18 50%);border:2px solid rgba(26,27,24,0.15);cursor:pointer" title="Or"></button>
+          <button onclick="applyPreset(&#39;#1a1b18&#39;,&#39;#b03648&#39;)" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#1a1b18 50%,#b03648 50%);border:2px solid rgba(26,27,24,0.15);cursor:pointer" title="Negre"></button>
         </div>
       </div>
 
-      <div style="background:var(--surface);border-radius:var(--radius);padding:18px;border:1px solid rgba(255,255,255,0.06);margin-bottom:20px">
+      <div style="background:var(--surface);border-radius:var(--radius);padding:18px;border:1px solid rgba(26,27,24,0.08);margin-bottom:20px">
         <div style="font-size:0.75rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:14px">🔗 Xarxes i enllaços</div>
         <div class="field"><label>Instagram</label><input id="cfg-instagram" type="url" placeholder="https://instagram.com/..."></div>
         <div class="field"><label>Facebook</label><input id="cfg-facebook" type="url" placeholder="https://facebook.com/..."></div>
@@ -489,10 +516,10 @@
       </div>
 
       <!-- LOGOTIP -->
-      <div style="background:var(--surface);border-radius:var(--radius);padding:18px;border:1px solid rgba(255,255,255,0.06);margin-bottom:12px">
+      <div style="background:var(--surface);border-radius:var(--radius);padding:18px;border:1px solid rgba(26,27,24,0.08);margin-bottom:12px">
         <div style="font-size:0.75rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:14px">🖼 Logotip</div>
         <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px">
-          <div id="logoPreview" style="width:64px;height:64px;border-radius:16px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:2rem;border:2px dashed rgba(255,255,255,0.1);overflow:hidden">🎭</div>
+          <div id="logoPreview" style="width:64px;height:64px;border-radius:4px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:2rem;border:2px dashed rgba(26,27,24,0.13);overflow:hidden">🎭</div>
           <div style="flex:1">
             <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;line-height:1.5">Puja una imatge o escriu un emoji com a logotip</div>
             <input type="file" id="cfg-logoFile" accept="image/*" style="display:none" onchange="handleLogoUpload(this)">
@@ -506,15 +533,15 @@
       </div>
 
       <!-- TIPOGRAFIA -->
-      <div style="background:var(--surface);border-radius:var(--radius);padding:18px;border:1px solid rgba(255,255,255,0.06);margin-bottom:20px">
+      <div style="background:var(--surface);border-radius:var(--radius);padding:18px;border:1px solid rgba(26,27,24,0.08);margin-bottom:20px">
         <div style="font-size:0.75rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:14px">✍️ Tipografia</div>
         <div class="field" style="margin-bottom:0">
           <label>Font dels títols</label>
           <select id="cfg-font" onchange="previewFont(this.value)">
+            <option value="Josefin Sans" selected>Josefin Sans (La Processó)</option>
             <option value="Playfair Display">Playfair Display (clàssica)</option>
             <option value="Cormorant Garamond">Cormorant Garamond (elegant)</option>
             <option value="Bebas Neue">Bebas Neue (impactant)</option>
-            <option value="Josefin Sans">Josefin Sans (moderna)</option>
             <option value="Libre Baskerville">Libre Baskerville (literària)</option>
             <option value="Abril Fatface">Abril Fatface (expressiva)</option>
             <option value="Cinzel">Cinzel (teatral)</option>
@@ -525,7 +552,7 @@
 
       <button class="btn btn-primary" style="width:100%;padding:16px;font-size:1rem" onclick="saveAppSettings()">💾 Desar configuració</button>
 
-      <div id="socialPreview" style="display:none;margin-top:16px;background:var(--surface);border-radius:var(--radius);padding:16px;border:1px solid rgba(255,255,255,0.06)">
+      <div id="socialPreview" style="display:none;margin-top:16px;background:var(--surface);border-radius:var(--radius);padding:16px;border:1px solid rgba(26,27,24,0.08)">
         <div style="font-size:0.75rem;color:var(--muted);margin-bottom:10px">Enllaços actius:</div>
         <div id="socialLinks" style="display:flex;flex-wrap:wrap;gap:8px"></div>
       </div>
@@ -537,8 +564,8 @@
         Gestiona els llocs disponibles al selector de tasques i actes.
       </p>
       <div style="display:flex;gap:8px;margin-bottom:16px">
-        <input id="newLlocInput" type="text" placeholder="Nom del lloc…" style="flex:1;padding:11px 14px;background:var(--surface2);border:1.5px solid rgba(255,255,255,0.08);border-radius:12px;color:var(--text);font-family:&#39;DM Sans&#39;,sans-serif;font-size:0.88rem;outline:none" onkeydown="if(event.key===&#39;Enter&#39;)addLloc()">
-        <button onclick="addLloc()" style="padding:11px 18px;background:linear-gradient(135deg,var(--accent),#d4973e);border:none;border-radius:12px;color:#1a0a2e;font-weight:700;cursor:pointer;font-size:1.1rem">+</button>
+        <input id="newLlocInput" type="text" placeholder="Nom del lloc…" style="flex:1;padding:11px 14px;background:var(--surface2);border:1.5px solid rgba(26,27,24,0.1);border-radius:4px;color:var(--text);font-family:&#39;Assistant&#39;, sans-serif;font-size:0.88rem;outline:none" onkeydown="if(event.key===&#39;Enter&#39;)addLloc()">
+        <button onclick="addLloc()" style="padding:11px 18px;background:var(--accent);border:none;border-radius:4px;color:#ffffff;font-weight:700;cursor:pointer;font-size:1.1rem">+</button>
       </div>
       <div id="llocList" style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
@@ -548,9 +575,9 @@
       <p style="font-size:0.82rem;color:var(--muted);margin-bottom:20px;line-height:1.6">
         Gestiona el comptador de Canyeta. El botó al header suma +6 automàticament.
       </p>
-      <div style="background:var(--surface);border-radius:var(--radius);padding:24px;border:1px solid rgba(255,255,255,0.06);text-align:center;margin-bottom:16px">
+      <div style="background:var(--surface);border-radius:var(--radius);padding:24px;border:1px solid rgba(26,27,24,0.08);text-align:center;margin-bottom:16px">
         <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">Comptador actual</div>
-        <div id="canyetaAdminCount" style="font-family:&#39;Playfair Display&#39;,serif;font-size:4rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1">0</div>
+        <div id="canyetaAdminCount" style="font-family:&#39;Josefin Sans&#39;, sans-serif;font-size:4rem;font-weight:900;background:var(--accent);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1">0</div>
         <div style="font-size:0.75rem;color:var(--muted);margin-top:6px">canyetes</div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
@@ -561,7 +588,7 @@
         <button onclick="adjustCanyeta(-1)" class="btn btn-ghost" style="padding:12px;font-size:0.9rem">−1</button>
         <button onclick="adjustCanyeta(1)" class="btn btn-ghost" style="padding:12px;font-size:0.9rem">+1</button>
       </div>
-      <button onclick="resetCanyeta()" class="btn" style="width:100%;padding:14px;background:rgba(248,113,113,0.15);color:var(--danger);border:1px solid rgba(248,113,113,0.2)">🔄 Reiniciar a 0</button>
+      <button onclick="resetCanyeta()" class="btn" style="width:100%;padding:14px;background:rgba(198,40,40,0.15);color:var(--danger);border:1px solid rgba(198,40,40,0.2)">🔄 Reiniciar a 0</button>
     </div>
 
     <!-- MIGRAR (dins admin) -->
@@ -570,11 +597,11 @@
         Desplaça totes les tasques i actes al nou any mantenint la proporció respecte al <strong style="color:var(--accent)">Dijous Sant</strong>.
       </p>
       <div id="easterCards" style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px"></div>
-      <div style="background:var(--surface);border-radius:var(--radius);padding:20px;border:1px solid rgba(255,255,255,0.06);margin-bottom:16px">
+      <div style="background:var(--surface);border-radius:var(--radius);padding:20px;border:1px solid rgba(26,27,24,0.08);margin-bottom:16px">
         <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:14px;font-weight:500">Selecciona l'any destí</div>
         <div style="display:flex;align-items:center;justify-content:center;gap:20px;margin-bottom:20px">
           <button class="cal-btn" onclick="changeTargetYear(-1)">‹</button>
-          <div style="font-family:&#39;Playfair Display&#39;,serif;font-size:2.5rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent" id="targetYearDisplay"></div>
+          <div style="font-family:&#39;Josefin Sans&#39;, sans-serif;font-size:2.5rem;font-weight:900;background:var(--accent);-webkit-background-clip:text;-webkit-text-fill-color:transparent" id="targetYearDisplay"></div>
           <button class="cal-btn" onclick="changeTargetYear(1)">›</button>
         </div>
         <div id="migrationPreview" style="font-size:0.82rem;color:var(--muted);text-align:center;line-height:1.7;margin-bottom:18px"></div>
@@ -582,7 +609,7 @@
           🔄 Migrar al <span id="btnYearLabel"></span>
         </button>
       </div>
-      <div style="background:rgba(232,184,109,0.06);border:1px solid rgba(232,184,109,0.2);border-radius:14px;padding:14px 16px">
+      <div style="background:rgba(176,54,72,0.06);border:1px solid rgba(176,54,72,0.2);border-radius:4px;padding:14px 16px">
         <div style="font-size:0.78rem;color:var(--accent);font-weight:500;margin-bottom:6px">ℹ️ Com funciona</div>
         <div style="font-size:0.78rem;color:var(--muted);line-height:1.7">Es calcula la diferència de dies entre el Dijous Sant de l'any base i el de l'any destí. Totes les dates es desplacen aquest nombre de dies, tant les tasques completades com les pendents i tots els actes. Abans de migrar es fa una còpia de seguretat automàtica.</div>
       </div>
@@ -598,7 +625,7 @@
         <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;line-height:1.6">Un sol botó: desa una còpia a l'historial, descarrega un Excel (una pestanya per a tasques, actes, llocs, documents, idees i l'historial de cada any) i un JSON, i puja tots dos al teu Google Drive, a <strong>Còpies App Teatre</strong>, dins d'una carpeta nova amb la data i l'hora de la còpia. La primera vegada Google et demanarà permís.</p>
         <div style="display:flex;flex-direction:column;gap:8px">
           <button class="btn btn-primary" id="btnFullBackup" style="width:100%;padding:16px;font-size:1rem" onclick="makeFullBackup()">💾 Fer còpia de seguretat</button>
-          <button class="btn" style="width:100%;padding:14px;font-size:0.9rem;background:var(--surface2);color:var(--text);border:1px solid rgba(255,255,255,0.1)" onclick="document.getElementById('importFile').click()">⬆️ Carregar còpia (Excel o JSON)</button>
+          <button class="btn" style="width:100%;padding:14px;font-size:0.9rem;background:var(--surface2);color:var(--text);border:1px solid rgba(26,27,24,0.13)" onclick="document.getElementById('importFile').click()">⬆️ Carregar còpia (Excel o JSON)</button>
           <div style="font-size:0.75rem;color:var(--muted);line-height:1.6">Per recuperar, carrega l'Excel o el JSON (també des de Drive). Només afegeix o actualitza: no s'esborra res.</div>
           <input type="file" id="importFile" accept=".xlsx,.xls,.json" style="display:none" onchange="importBackupFile(this)">
         </div>
@@ -644,7 +671,7 @@
       <datalist id="llocsList"></datalist>
     </div>
     <div class="field"><label>Comentaris</label>
-      <textarea id="t-tag" placeholder="Descripció, llista de material, notes…" style="width:100%;padding:12px 14px;background:var(--surface2);border:1.5px solid rgba(255,255,255,0.08);border-radius:12px;color:var(--text);font-family:&#39;DM Sans&#39;,sans-serif;font-size:0.9rem;outline:none;resize:none;height:90px;transition:border-color 0.2s" onfocus="this.style.borderColor=&#39;rgba(232,184,109,0.5)&#39;" onblur="this.style.borderColor=&#39;rgba(255,255,255,0.08)&#39;"></textarea>
+      <textarea id="t-tag" placeholder="Descripció, llista de material, notes…" style="width:100%;padding:12px 14px;background:var(--surface2);border:1.5px solid rgba(26,27,24,0.1);border-radius:4px;color:var(--text);font-family:&#39;Assistant&#39;, sans-serif;font-size:0.9rem;outline:none;resize:none;height:90px;transition:border-color 0.2s" onfocus="this.style.borderColor=&#39;rgba(176,54,72,0.5)&#39;" onblur="this.style.borderColor=&#39;rgba(26,27,24,0.1)&#39;"></textarea>
     </div>
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closeModal(&#39;modalTask&#39;)">Cancel·lar</button>
@@ -700,7 +727,7 @@
     <div class="modal-handle"></div>
     <div class="modal-title">⚠️ Confirmar migració</div>
     <div id="migrateConfirmText" style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:12px"></div>
-    <div style="background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.2);border-radius:12px;padding:12px;font-size:0.78rem;color:var(--success);margin-bottom:4px">
+    <div style="background:rgba(46,125,50,0.08);border:1px solid rgba(46,125,50,0.2);border-radius:4px;padding:12px;font-size:0.78rem;color:var(--success);margin-bottom:4px">
       ✅ Es guardarà automàticament una còpia de seguretat de l'any actual a l'Historial abans de migrar.
     </div>
     <div class="modal-actions">
@@ -794,7 +821,7 @@
     <input type="hidden" id="idea-editId" value="">
     <div class="field"><label>Títol</label><input id="idea-title" type="text" placeholder="Ex: Millorar la il·luminació…"></div>
     <div class="field"><label>Descripció</label>
-      <textarea id="idea-desc" placeholder="Explica la teva idea…" style="width:100%;padding:12px 14px;background:var(--surface2);border:1.5px solid rgba(255,255,255,0.08);border-radius:12px;color:var(--text);font-family:&#39;DM Sans&#39;,sans-serif;font-size:0.9rem;outline:none;resize:none;height:110px;transition:border-color 0.2s" onfocus="this.style.borderColor=&#39;rgba(232,184,109,0.5)&#39;" onblur="this.style.borderColor=&#39;rgba(255,255,255,0.08)&#39;"></textarea>
+      <textarea id="idea-desc" placeholder="Explica la teva idea…" style="width:100%;padding:12px 14px;background:var(--surface2);border:1.5px solid rgba(26,27,24,0.1);border-radius:4px;color:var(--text);font-family:&#39;Assistant&#39;, sans-serif;font-size:0.9rem;outline:none;resize:none;height:110px;transition:border-color 0.2s" onfocus="this.style.borderColor=&#39;rgba(176,54,72,0.5)&#39;" onblur="this.style.borderColor=&#39;rgba(26,27,24,0.1)&#39;"></textarea>
     </div>
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closeModal(&#39;modalIdea&#39;)">Cancel·lar</button>
@@ -811,7 +838,7 @@
     <div id="confirmDeleteText" style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:16px">Segur que vols eliminar aquest element?</div>
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closeModal(&#39;modalConfirmDelete&#39;)">Cancel·lar</button>
-      <button class="btn" id="confirmBtn" style="background:rgba(248,113,113,0.2);color:var(--danger);border:1px solid rgba(248,113,113,0.3)" onclick="confirmDeleteExecute()">🗑 Eliminar</button>
+      <button class="btn" id="confirmBtn" style="background:rgba(198,40,40,0.2);color:var(--danger);border:1px solid rgba(198,40,40,0.3)" onclick="confirmDeleteExecute()">🗑 Eliminar</button>
     </div>
   </div>
 </div>
@@ -823,7 +850,7 @@
     <div id="userMenuContent"></div>
     <div class="modal-actions" style="margin-top:16px">
       <button class="btn btn-ghost" onclick="closeModal(&#39;modalUser&#39;)">Tancar</button>
-      <button class="btn" style="background:rgba(248,113,113,0.15);color:var(--danger);flex:1" onclick="signOut()">Tancar sessió</button>
+      <button class="btn" style="background:rgba(198,40,40,0.15);color:var(--danger);flex:1" onclick="signOut()">Tancar sessió</button>
     </div>
   </div>
 </div>
@@ -1204,7 +1231,7 @@ function bootApp(cfg) {
     if (tasksDay.length) {
       html += `<div style="font-size:0.72rem;color:var(--accent2);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin:${evs.length?'16px':0} 0 8px">Tasques</div>`;
       html += tasksDay.map(t=>`
-        <div class="cal-event-card" style="border-color:rgba(192,132,252,0.15)">
+        <div class="cal-event-card" style="border-color:rgba(26,27,24,0.15)">
           <div class="cal-event-time" style="color:var(--accent2)">
             ${{alta:'🔴',mitja:'🟡',baixa:'🟢'}[t.prio]||'🟡'}
           </div>
@@ -1376,9 +1403,9 @@ function bootApp(cfg) {
       return;
     }
     list.innerHTML = llocs.map(l => `
-      <div style="background:var(--surface);border-radius:14px;padding:12px 14px;border:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:10px">
+      <div style="background:var(--surface);border-radius:4px;padding:12px 14px;border:1px solid rgba(26,27,24,0.08);display:flex;align-items:center;gap:10px">
         <span style="font-size:1rem">📍</span>
-        <input value="${l.name}" id="lloc-${l.id}" style="flex:1;background:transparent;border:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.88rem;outline:none;padding:0"
+        <input value="${l.name}" id="lloc-${l.id}" style="flex:1;background:transparent;border:none;color:var(--text);font-family:'Assistant', sans-serif;font-size:0.88rem;outline:none;padding:0"
           onblur="updateLloc('${l.id}',this.value)" onkeydown="if(event.key==='Enter')this.blur()" />
         <button onclick="deleteLloc('${l.id}')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.9rem;padding:4px;transition:color 0.2s" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--muted)'">🗑</button>
       </div>`).join('');
@@ -1415,14 +1442,14 @@ function bootApp(cfg) {
         const d = snap.data();
         if (d.appName)    document.getElementById('cfg-appName').value    = d.appName;
         if (d.welcome)    document.getElementById('cfg-welcome').value    = d.welcome;
-        if (d.accent)   { document.getElementById('cfg-accent').value     = d.accent;  document.getElementById('cfg-accent-val').textContent  = d.accent; }
-        if (d.accent2)  { document.getElementById('cfg-accent2').value    = d.accent2; document.getElementById('cfg-accent2-val').textContent = d.accent2; }
+        if ((d.styleV||0) >= 2 && d.accent)   { document.getElementById('cfg-accent').value     = d.accent;  document.getElementById('cfg-accent-val').textContent  = d.accent; }
+        if ((d.styleV||0) >= 2 && d.accent2)  { document.getElementById('cfg-accent2').value    = d.accent2; document.getElementById('cfg-accent2-val').textContent = d.accent2; }
         if (d.instagram)  document.getElementById('cfg-instagram').value  = d.instagram;
         if (d.facebook)   document.getElementById('cfg-facebook').value   = d.facebook;
         if (d.web)        document.getElementById('cfg-web').value        = d.web;
         if (d.email)      document.getElementById('cfg-email').value      = d.email;
         if (d.logoEmoji)  document.getElementById('cfg-logoEmoji').value  = d.logoEmoji;
-        if (d.font)       document.getElementById('cfg-font').value       = d.font;
+        if ((d.styleV||0) >= 2 && d.font)       document.getElementById('cfg-font').value       = d.font;
         if (d.logoEmoji || d.logo) {
           const prev = document.getElementById('logoPreview');
           if (prev) prev.innerHTML = d.logo ? `<img src="${d.logo}" style="width:100%;height:100%;object-fit:cover">` : d.logoEmoji;
@@ -1445,15 +1472,17 @@ function bootApp(cfg) {
         lt.innerHTML = `${parts.slice(0,-1).join(' ')}<br><span>${parts.slice(-1)}</span>`;
       }
       const loginLogo = document.querySelector('.login-logo');
-      if (loginLogo) loginLogo.innerHTML = d.logo ? `<img src="${d.logo}" style="width:64px;height:64px;border-radius:16px;object-fit:cover">` : (d.logoEmoji || '🎭');
+      if (loginLogo) loginLogo.innerHTML = d.logo ? `<img src="${d.logo}" style="width:64px;height:64px;border-radius:4px;object-fit:cover">` : (d.logoEmoji || '🎭');
     }
     if (d.welcome) {
       const lsub = document.querySelector('.login-sub');
       if (lsub) lsub.textContent = d.welcome;
     }
-    if (d.accent)  document.documentElement.style.setProperty('--accent',  d.accent);
-    if (d.accent2) document.documentElement.style.setProperty('--accent2', d.accent2);
-    if (d.font) {
+    // Colours/font saved before the La Processó restyle (no styleV) are ignored
+    const styleOk = (d.styleV || 0) >= 2;
+    if (styleOk && d.accent)  document.documentElement.style.setProperty('--accent',  d.accent);
+    if (styleOk && d.accent2) document.documentElement.style.setProperty('--accent2', d.accent2);
+    if (styleOk && d.font) {
       const link = document.getElementById('dynamicFont');
       const fontEncoded = d.font.replace(/ /g, '+');
       if (link) link.href = `https://fonts.googleapis.com/css2?family=${fontEncoded}:wght@400;700;900&display=swap`;
@@ -1479,7 +1508,7 @@ function bootApp(cfg) {
     if (links.length) {
       preview.style.display = '';
       linksEl.innerHTML = links.map(l=>`
-        <a href="${l.url}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--surface2);border-radius:20px;font-size:0.78rem;color:var(--text);text-decoration:none;border:1px solid rgba(255,255,255,0.1)">
+        <a href="${l.url}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--surface2);border-radius:4px;font-size:0.78rem;color:var(--text);text-decoration:none;border:1px solid rgba(26,27,24,0.13)">
           ${l.icon} ${l.label}
         </a>`).join('');
     } else {
@@ -1510,6 +1539,7 @@ function bootApp(cfg) {
       logoEmoji:  document.getElementById('cfg-logoEmoji').value.trim(),
       logo:       window._pendingLogo || '',
       font:       document.getElementById('cfg-font').value,
+      styleV:     2,
       updatedAt:  serverTimestamp()
     };
     await setDoc(doc(db,'appConfig','main'), settings);
@@ -1560,7 +1590,7 @@ function bootApp(cfg) {
     if (!list) return;
     if (!docs.length) { list.innerHTML=`<div class="empty"><div class="empty-icon">📁</div>Cap document afegit encara.<br>Afegeix un enllaç de Google Drive o similar.</div>`; return; }
     list.innerHTML = docs.map(d=>`
-      <div style="background:var(--surface);border-radius:var(--radius);padding:14px 16px;border:1px solid rgba(255,255,255,0.06)">
+      <div style="background:var(--surface);border-radius:var(--radius);padding:14px 16px;border:1px solid rgba(26,27,24,0.08)">
         <div style="display:flex;align-items:center;gap:12px">
           <div style="font-size:1.8rem;flex-shrink:0">${TYPE_ICONS[d.type]||'📎'}</div>
           <div style="flex:1;min-width:0">
@@ -1569,7 +1599,7 @@ function bootApp(cfg) {
             <div style="font-size:0.7rem;color:var(--muted);margin-top:2px">${d.createdByName||'?'}</div>
           </div>
           <div style="display:flex;gap:6px;flex-shrink:0;align-items:center">
-            <a href="${d.url}" target="_blank" style="background:var(--surface2);border-radius:10px;padding:8px 12px;font-size:0.8rem;color:var(--text);text-decoration:none">👁 Veure</a>
+            <a href="${d.url}" target="_blank" style="background:var(--surface2);border-radius:4px;padding:8px 12px;font-size:0.8rem;color:var(--text);text-decoration:none">👁 Veure</a>
             ${canEdit()?`
               <button onclick="openEditDoc('${d.id}')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.9rem;padding:4px">✏️</button>
               <button onclick="confirmDeleteDoc('${d.id}')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.9rem;padding:4px">🗑</button>`:''}
@@ -1622,7 +1652,7 @@ function bootApp(cfg) {
     if (!list) return;
     if (!ideas.length) { list.innerHTML=`<div class="empty"><div class="empty-icon">💡</div>Cap idea encara. Afegeix-ne una!</div>`; return; }
     list.innerHTML = ideas.map(idea=>`
-      <div style="background:var(--surface);border-radius:var(--radius);padding:14px 16px;border:1px solid rgba(255,255,255,0.06);border-left:4px solid var(--accent2)">
+      <div style="background:var(--surface);border-radius:var(--radius);padding:14px 16px;border:1px solid rgba(26,27,24,0.08);border-left:4px solid var(--accent2)">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
           <div style="flex:1">
             <div style="font-size:0.95rem;font-weight:600;margin-bottom:4px">${idea.title}</div>
@@ -2014,19 +2044,19 @@ function bootApp(cfg) {
     const fmt=d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
     document.getElementById('easterCards').innerHTML = `
       <div style="display:flex;gap:10px">
-        <div style="flex:1;background:var(--surface);border-radius:14px;padding:14px;border:1px solid rgba(255,255,255,0.06);text-align:center">
+        <div style="flex:1;background:var(--surface);border-radius:4px;padding:14px;border:1px solid rgba(26,27,24,0.08);text-align:center">
           <div style="font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px">Any origen</div>
-          <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--accent)">${baseYear}</div>
+          <div style="font-family:'Josefin Sans', sans-serif;font-size:1.4rem;font-weight:700;color:var(--accent)">${baseYear}</div>
           <div style="font-size:0.75rem;color:var(--muted);margin-top:4px">Dj. Sant: ${fmt(htBase)}</div>
         </div>
         <div style="display:flex;align-items:center;color:var(--muted);font-size:1.2rem">→</div>
-        <div style="flex:1;background:var(--surface);border-radius:14px;padding:14px;border:1px solid rgba(192,132,252,0.2);text-align:center">
+        <div style="flex:1;background:var(--surface);border-radius:4px;padding:14px;border:1px solid rgba(26,27,24,0.2);text-align:center">
           <div style="font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px">Any destí</div>
-          <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--accent2)">${targetMigrateYear}</div>
+          <div style="font-family:'Josefin Sans', sans-serif;font-size:1.4rem;font-weight:700;color:var(--accent2)">${targetMigrateYear}</div>
           <div style="font-size:0.75rem;color:var(--muted);margin-top:4px">Dj. Sant: ${fmt(htTarget)}</div>
         </div>
       </div>
-      <div style="background:var(--surface);border-radius:14px;padding:12px 16px;border:1px solid rgba(255,255,255,0.06);text-align:center">
+      <div style="background:var(--surface);border-radius:4px;padding:12px 16px;border:1px solid rgba(26,27,24,0.08);text-align:center">
         <span style="font-size:0.8rem;color:var(--muted)">Desplaçament: </span>
         <span style="font-size:0.95rem;font-weight:600;color:${delta>=0?'var(--success)':'var(--danger)'}">${delta>=0?'+':''}${delta} dies</span>
       </div>`;
@@ -2115,7 +2145,7 @@ function bootApp(cfg) {
         Dijous Sant ${fmt(htBase)} → ${fmt(htTarget)}<br>
         Desplaçament: <strong style="color:var(--accent)">${delta>=0?'+':''}${delta} dies</strong>
       </div>
-      <div style="background:var(--surface2);border-radius:12px;padding:12px;margin-bottom:8px">
+      <div style="background:var(--surface2);border-radius:4px;padding:12px;margin-bottom:8px">
         <div style="font-size:0.78rem;font-weight:600;color:${allOk?'var(--success)':'var(--danger)'};margin-bottom:8px">
           ${allOk?'✅ Còpia de seguretat verificada':'❌ Error en la còpia de seguretat'}
         </div>
@@ -2150,11 +2180,11 @@ function bootApp(cfg) {
       return;
     }
     list.innerHTML = historySnapshots.map(snap => `
-      <div style="background:var(--surface);border-radius:var(--radius);border:1px solid rgba(255,255,255,0.06);overflow:hidden">
+      <div style="background:var(--surface);border-radius:var(--radius);border:1px solid rgba(26,27,24,0.08);overflow:hidden">
         <div style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer"
              onclick="toggleHistoryYear('${snap.id}')">
           <div style="flex:1">
-            <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--accent)">${snap.year}</div>
+            <div style="font-family:'Josefin Sans', sans-serif;font-size:1.3rem;font-weight:700;color:var(--accent)">${snap.year}</div>
             <div style="font-size:0.72rem;color:var(--muted);margin-top:2px">
               ${(snap.tasks||[]).length} tasques · ${(snap.events||[]).length} actes
               ${snap.savedAt?.toDate ? ` · ${fmtSavedAt(snap.savedAt)}` : ''}
@@ -2177,7 +2207,7 @@ function bootApp(cfg) {
     if ((snap.events||[]).length) {
       html += `<div style="font-size:0.72rem;color:var(--accent2);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">Actes</div>`;
       html += (snap.events||[]).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>`
-        <div style="background:var(--surface2);border-radius:10px;padding:10px 12px;margin-bottom:6px;border-left:3px solid var(--accent2)">
+        <div style="background:var(--surface2);border-radius:4px;padding:10px 12px;margin-bottom:6px;border-left:3px solid var(--accent2)">
           <div style="font-size:0.88rem;font-weight:500">${e.name}</div>
           <div style="font-size:0.72rem;color:var(--muted);margin-top:3px">
             ${e.date?fmtDate(e.date):''}${e.time?' · '+e.time:''}${e.place?' · 📍'+e.place:''}
@@ -2188,7 +2218,7 @@ function bootApp(cfg) {
       const priColors = {alta:'var(--danger)',mitja:'var(--accent)',baixa:'var(--success)'};
       html += `<div style="font-size:0.72rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin:${(snap.events||[]).length?'12px':0} 0 8px">Tasques</div>`;
       html += (snap.tasks||[]).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(t=>`
-        <div style="background:var(--surface2);border-radius:10px;padding:10px 12px;margin-bottom:6px;border-left:3px solid ${priColors[t.prio]||'var(--accent)'}">
+        <div style="background:var(--surface2);border-radius:4px;padding:10px 12px;margin-bottom:6px;border-left:3px solid ${priColors[t.prio]||'var(--accent)'}">
           <div style="font-size:0.88rem;font-weight:500;${t.done?'text-decoration:line-through;opacity:0.5':''}">${t.name}</div>
           <div style="font-size:0.72rem;color:var(--muted);margin-top:3px">
             ${t.date?fmtDate(t.date):''}${t.time?' · '+t.time:''}${t.place?' · 📍'+t.place:''}${t.tag?' · '+t.tag.split('\n')[0]:''}
@@ -2236,14 +2266,14 @@ function bootApp(cfg) {
     list.innerHTML = historySnapshots.map(snap => {
       const empty = !(snap.tasks||[]).length && !(snap.events||[]).length;
       return `
-      <div style="background:var(--surface2);border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border:1px solid rgba(255,255,255,0.06)">
+      <div style="background:var(--surface2);border-radius:4px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border:1px solid rgba(26,27,24,0.08)">
         <div>
           <div style="font-weight:600;font-size:0.9rem">${snap.year}${snap.savedAt?.toDate ? ` <span style="font-weight:400;font-size:0.72rem;color:var(--muted)">· ${fmtSavedAt(snap.savedAt)}</span>` : ''}</div>
           <div style="font-size:0.72rem;color:var(--muted)">${(snap.tasks||[]).length} tasques · ${(snap.events||[]).length} actes</div>
         </div>
         ${empty
           ? `<span style="font-size:0.75rem;color:var(--muted);flex:none">Còpia buida</span>`
-          : `<button onclick="confirmRevert('${snap.id}')" class="btn" style="padding:8px 14px;font-size:0.8rem;background:rgba(248,113,113,0.15);color:var(--danger);border:1px solid rgba(248,113,113,0.2);flex:none">⏪ Revertir</button>`}
+          : `<button onclick="confirmRevert('${snap.id}')" class="btn" style="padding:8px 14px;font-size:0.8rem;background:rgba(198,40,40,0.15);color:var(--danger);border:1px solid rgba(198,40,40,0.2);flex:none">⏪ Revertir</button>`}
       </div>`;
     }).join('');
   }
