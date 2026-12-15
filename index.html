@@ -1073,7 +1073,7 @@ function bootApp(cfg) {
 
   // Tasks and actes are one list: an acte (calendar) shows here with its day and time,
   // and a task with a date shows in the calendar. Both are edited in one place, so they stay in step.
-  function sortKey(x) { return (x.date || '9999-99-99') + ' ' + (x.time || '99:99'); }
+  function sortKey(x) { return (x.date || '9999-99-99') + ' ' + (x.time || ''); }
 
   function taskCardHtml(task) {
     return `
@@ -1235,12 +1235,12 @@ function bootApp(cfg) {
       const iso = `${calYear}-${String(calMonthIdx+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
       const dayEvs   = events.filter(e=>e.date===iso);
       const dayTasks = tasks.filter(t=>t.date===iso);
-      // All items by time (no time last); same time: actes first, then tasks by priority
+      // All items by time (no time first); same time: actes first, then tasks by priority
       const priOrder = {alta:0, mitja:1, baixa:2};
       const allLabels = [
         ...dayEvs.map(e=>({cls:'ev', name:e.name, time:e.time||'', order:-1})),
         ...dayTasks.map(t=>({cls:`task-${t.prio||'mitja'}${t.done?' done':''}`, name:t.name, time:t.time||'', order:priOrder[t.prio]??1, done:t.done}))
-      ].sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99') || a.order-b.order);
+      ].sort((a,b)=>(a.time||'').localeCompare(b.time||'') || a.order-b.order);
       const labelsHtml = allLabels.map(l=>`<div class="cal-day-label ${l.cls}" style="${l.done?'text-decoration:line-through;opacity:0.5':''};">${l.time?`<span class="cal-label-time">${l.time}</span> `:''}${l.name}</div>`).join('');
       grid.innerHTML += `
         <div class="cal-day ${iso===todayISO?'today':''} ${iso===selectedDate?'selected':''}"
@@ -1263,10 +1263,10 @@ function bootApp(cfg) {
   function renderDayEvents() {
     const [y,m,d] = selectedDate.split('-').map(Number);
     document.getElementById('calEventsTitle').textContent = `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`;
-    const evs = events.filter(e=>e.date===selectedDate).sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
+    const evs = events.filter(e=>e.date===selectedDate).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
     const prioRank = {alta:0, mitja:1, baixa:2};
     const tasksDay = tasks.filter(t=>t.date===selectedDate)
-      .sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99') || (prioRank[a.prio]??1)-(prioRank[b.prio]??1));
+      .sort((a,b)=>(a.time||'').localeCompare(b.time||'') || (prioRank[a.prio]??1)-(prioRank[b.prio]??1));
     const list = document.getElementById('calEventList');
 
     if (!evs.length && !tasksDay.length) {
