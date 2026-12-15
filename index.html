@@ -589,8 +589,14 @@
 
       <div style="margin-top:20px">
         <div style="font-size:0.75rem;color:var(--danger);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">⏪ Revertir migració</div>
-        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;line-height:1.6">Restaura les dades d'un any anterior. Sobreescriurà totes les tasques i actes actuals.</p>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;line-height:1.6">Restaura les dades d'una còpia. Abans es desa una còpia de les dades actuals, i no s'esborra res fins que la restauració ha anat bé.</p>
         <div id="revertList" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+
+      <div style="margin-top:20px">
+        <div style="font-size:0.75rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">⬇️ Còpia a l'ordinador</div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;line-height:1.6">Descarrega totes les tasques, actes, llocs, documents, idees i còpies en un fitxer. Guarda'l en un lloc segur de tant en tant.</p>
+        <button class="btn" style="width:100%;padding:14px;font-size:0.9rem;background:rgba(232,184,109,0.12);color:var(--accent);border:1px solid rgba(232,184,109,0.25)" onclick="downloadBackup()">⬇️ Descarregar còpia (JSON)</button>
       </div>
     </div>
 
@@ -1677,6 +1683,46 @@ function bootApp(cfg) {
     all.sort(); return parseInt(all[0].split('-')[0]);
   }
 
+  // Saves current tasks+events as a NEW history doc. Never overwrites an existing copy.
+  async function saveHistorySnapshot(year, reason) {
+    let id = String(year);
+    if ((await getDoc(doc(db,'history',id))).exists()) {
+      const n = new Date();
+      const p = x => String(x).padStart(2,'0');
+      id = `${year}_${n.getFullYear()}${p(n.getMonth()+1)}${p(n.getDate())}-${p(n.getHours())}${p(n.getMinutes())}${p(n.getSeconds())}`;
+    }
+    await setDoc(doc(db,'history',id), {
+      year: Number(year),
+      reason: reason || '',
+      savedAt: serverTimestamp(),
+      savedBy: currentUser.displayName,
+      tasks:  tasks.map(t=>({ id:t.id, name:t.name||'', prio:t.prio||'mitja', date:t.date||'', time:t.time||'', duration:t.duration||'', place:t.place||'', tag:t.tag||'', done:!!t.done, createdBy:t.createdBy||'', createdByName:t.createdByName||'' })),
+      events: events.map(e=>({ id:e.id, name:e.name||'', date:e.date||'', time:e.time||'', duration:e.duration||'', place:e.place||'', createdBy:e.createdBy||'', createdByName:e.createdByName||'' }))
+    });
+    return id;
+  }
+
+  // Downloads everything the admin can read as a JSON file
+  window.downloadBackup = function() {
+    if (!isAdmin()) return;
+    const clean = v => JSON.parse(JSON.stringify(v, (k, x) =>
+      (x && typeof x === 'object' && typeof x.toDate === 'function') ? x.toDate().toISOString() : x));
+    const data = clean({
+      exportedAt: new Date().toISOString(),
+      exportedBy: currentUser.displayName,
+      tasks, events, llocs, docs, ideas,
+      history: historySnapshots
+    });
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    const d = new Date();
+    a.href = URL.createObjectURL(blob);
+    a.download = `teatre-copia-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    showToast(`⬇️ Còpia descarregada (${tasks.length} tasques · ${events.length} actes)`);
+  };
+
   window.changeTargetYear = function(delta) {
     targetMigrateYear += delta;
     if (targetMigrateYear < today.getFullYear()) targetMigrateYear = today.getFullYear();
@@ -1727,16 +1773,35 @@ function bootApp(cfg) {
     const baseYear=detectBaseYear(), htBase=holyThursday(baseYear), htTarget=holyThursday(targetMigrateYear);
     const delta=diffDays(htBase,htTarget);
 
-    // 1. Save snapshot of current data before migrating
+    // 0. Never migrate (or back up) an empty app
+    if (!tasks.length && !events.length) {
+      closeModal('modalMigrate');
+      showToast('⛔ No hi ha cap tasca ni acte. No es migra res.');
+      return;
+    }
+
+    // 1. Save snapshot of current data before migrating (never overwrites an existing copy)
     const snapshotTasks  = tasks.map(t=>({...t}));
     const snapshotEvents = events.map(e=>({...e}));
-    await setDoc(doc(db,'history',String(baseYear)), {
-      year: baseYear,
-      savedAt: serverTimestamp(),
-      savedBy: currentUser.displayName,
-      tasks:  snapshotTasks.map(t=>({ id:t.id, name:t.name, prio:t.prio, date:t.date, time:t.time||'', duration:t.duration||'', place:t.place||'', tag:t.tag||'', done:t.done, createdByName:t.createdByName||'' })),
-      events: snapshotEvents.map(e=>({ id:e.id, name:e.name, date:e.date, time:e.time||'', duration:e.duration||'', place:e.place||'', createdByName:e.createdByName||'' }))
-    });
+    let backupId;
+    try {
+      backupId = await saveHistorySnapshot(baseYear, 'migració');
+    } catch (err) {
+      console.error(err);
+      closeModal('modalMigrate');
+      showToast('❌ No s\'ha pogut desar la còpia. No s\'ha migrat res.');
+      return;
+    }
+
+    // 1b. Verify the copy BEFORE touching any data
+    const preSnap = await getDoc(doc(db,'history',backupId));
+    if (!preSnap.exists() ||
+        (preSnap.data().tasks||[]).length !== snapshotTasks.length ||
+        (preSnap.data().events||[]).length !== snapshotEvents.length) {
+      closeModal('modalMigrate');
+      showToast('❌ La còpia no coincideix. No s\'ha migrat res.');
+      return;
+    }
 
     // 2. Migrate all dates + uncheck completed tasks
     const promises = [
@@ -1752,7 +1817,7 @@ function bootApp(cfg) {
     closeModal('modalMigrate');
 
     // 3. Verify backup was saved correctly
-    const verifySnap = await getDoc(doc(db,'history',String(baseYear)));
+    const verifySnap = await getDoc(doc(db,'history',backupId));
     const verified = verifySnap.exists();
     const savedTasks  = verified ? (verifySnap.data().tasks||[]).length  : 0;
     const savedEvents = verified ? (verifySnap.data().events||[]).length : 0;
@@ -1791,7 +1856,8 @@ function bootApp(cfg) {
 
   function subscribeHistory() {
     onSnapshot(collection(db,'history'), snap => {
-      historySnapshots = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.year-a.year);
+      historySnapshots = snap.docs.map(d=>({id:d.id,...d.data()}))
+        .sort((a,b)=>(b.year-a.year) || ((b.savedAt?.seconds||0)-(a.savedAt?.seconds||0)));
       renderHistoryList();
       renderRevertList();
     });
@@ -1807,22 +1873,24 @@ function bootApp(cfg) {
     list.innerHTML = historySnapshots.map(snap => `
       <div style="background:var(--surface);border-radius:var(--radius);border:1px solid rgba(255,255,255,0.06);overflow:hidden">
         <div style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer"
-             onclick="toggleHistoryYear('${snap.year}')">
-          <div style="flex:1" onclick="toggleHistoryYear('${snap.year}')">
+             onclick="toggleHistoryYear('${snap.id}')">
+          <div style="flex:1">
             <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--accent)">${snap.year}</div>
             <div style="font-size:0.72rem;color:var(--muted);margin-top:2px">
               ${(snap.tasks||[]).length} tasques · ${(snap.events||[]).length} actes
+              ${snap.savedAt?.toDate ? ` · ${fmtSavedAt(snap.savedAt)}` : ''}
               ${snap.savedBy ? ` · guardat per ${snap.savedBy}` : ''}
+              ${snap.reason ? ` · ${snap.reason}` : ''}
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
-            ${isAdmin() ? `<button onclick="event.stopPropagation();deleteHistoryItem('${snap.year}')"
+            ${isAdmin() ? `<button onclick="event.stopPropagation();deleteHistoryItem('${snap.id}')"
               style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.9rem;padding:4px 6px;transition:color 0.2s"
               onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--muted)'">🗑</button>` : ''}
-            <div id="hist-arrow-${snap.year}" style="color:var(--muted);font-size:1.2rem;transition:transform 0.2s">›</div>
+            <div id="hist-arrow-${snap.id}" style="color:var(--muted);font-size:1.2rem;transition:transform 0.2s">›</div>
           </div>
         </div>
-        <div id="hist-content-${snap.year}" style="display:none;padding:0 16px 16px">
+        <div id="hist-content-${snap.id}" style="display:none;padding:0 16px 16px">
           ${renderHistoryContent(snap)}
         </div>
       </div>`).join('');
@@ -1854,22 +1922,29 @@ function bootApp(cfg) {
     return html || '<div style="font-size:0.82rem;color:var(--muted)">Sense dades.</div>';
   }
 
-  window.toggleHistoryYear = function(year) {
-    const content = document.getElementById(`hist-content-${year}`);
-    const arrow   = document.getElementById(`hist-arrow-${year}`);
+  function fmtSavedAt(ts) {
+    const d = ts.toDate();
+    return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+
+  window.toggleHistoryYear = function(id) {
+    const content = document.getElementById(`hist-content-${id}`);
+    const arrow   = document.getElementById(`hist-arrow-${id}`);
     if (!content) return;
     const open = content.style.display === 'none';
     content.style.display = open ? '' : 'none';
     arrow.style.transform = open ? 'rotate(90deg)' : '';
   };
 
-  window.deleteHistoryItem = function(year) {
+  window.deleteHistoryItem = function(id) {
     if (!isAdmin()) return;
+    const snap = historySnapshots.find(s=>s.id===id);
+    const year = snap ? snap.year : id;
     showConfirmDelete(
       `Eliminar la còpia de seguretat de l'any <strong>${year}</strong>? Aquesta acció no es pot desfer.`,
       async () => {
-        await deleteDoc(doc(db,'history',String(year)));
-        showToast(`🗑 Historial ${year} eliminat`);
+        await deleteDoc(doc(db,'history',String(id)));
+        showToast(`🗑 Còpia ${year} eliminada`);
       }
     );
   };
@@ -1881,45 +1956,76 @@ function bootApp(cfg) {
       list.innerHTML = `<div style="font-size:0.82rem;color:var(--muted)">Cap còpia disponible.</div>`;
       return;
     }
-    list.innerHTML = historySnapshots.map(snap => `
+    list.innerHTML = historySnapshots.map(snap => {
+      const empty = !(snap.tasks||[]).length && !(snap.events||[]).length;
+      return `
       <div style="background:var(--surface2);border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border:1px solid rgba(255,255,255,0.06)">
         <div>
-          <div style="font-weight:600;font-size:0.9rem">${snap.year}</div>
+          <div style="font-weight:600;font-size:0.9rem">${snap.year}${snap.savedAt?.toDate ? ` <span style="font-weight:400;font-size:0.72rem;color:var(--muted)">· ${fmtSavedAt(snap.savedAt)}</span>` : ''}</div>
           <div style="font-size:0.72rem;color:var(--muted)">${(snap.tasks||[]).length} tasques · ${(snap.events||[]).length} actes</div>
         </div>
-        <button onclick="confirmRevert('${snap.year}')" class="btn" style="padding:8px 14px;font-size:0.8rem;background:rgba(248,113,113,0.15);color:var(--danger);border:1px solid rgba(248,113,113,0.2);flex:none">⏪ Revertir</button>
-      </div>`).join('');
+        ${empty
+          ? `<span style="font-size:0.75rem;color:var(--muted);flex:none">Còpia buida</span>`
+          : `<button onclick="confirmRevert('${snap.id}')" class="btn" style="padding:8px 14px;font-size:0.8rem;background:rgba(248,113,113,0.15);color:var(--danger);border:1px solid rgba(248,113,113,0.2);flex:none">⏪ Revertir</button>`}
+      </div>`;
+    }).join('');
   }
 
-  window.confirmRevert = function(year) {
+  window.confirmRevert = function(id) {
     if (!isAdmin()) return;
-    const snap = historySnapshots.find(s=>String(s.year)===String(year));
+    const snap = historySnapshots.find(s=>s.id===id);
     if (!snap) return;
+    if (!(snap.tasks||[]).length && !(snap.events||[]).length) {
+      showToast('⛔ Aquesta còpia és buida. No es pot revertir.');
+      return;
+    }
     showConfirmDelete(
-      `Revertir a l'any <strong>${year}</strong>? Això sobreescriurà totes les tasques i actes actuals amb les dades del ${year}. Aquesta acció no es pot desfer.`,
+      `Revertir a la còpia del <strong>${snap.year}</strong> (${(snap.tasks||[]).length} tasques · ${(snap.events||[]).length} actes)?<br><br>Abans es desarà una còpia de les dades actuals, i només s'esborrarà res quan la restauració hagi anat bé.`,
       () => executeRevert(snap)
     );
   };
 
   async function executeRevert(snap) {
     if (!isAdmin()) return;
+    const snapTasks  = snap.tasks  || [];
+    const snapEvents = snap.events || [];
+    if (!snapTasks.length && !snapEvents.length) { showToast('⛔ Còpia buida. No es fa res.'); return; }
     showToast('⏳ Revertint…');
 
-    // Delete all current tasks and events
-    const delPromises = [
-      ...tasks.map(t => deleteDoc(doc(db,'tasks',t.id))),
-      ...events.map(e => deleteDoc(doc(db,'events',e.id)))
-    ];
-    await Promise.all(delPromises);
+    try {
+      // 1. Safety copy of what is there now (if anything)
+      if (tasks.length || events.length) {
+        await saveHistorySnapshot(detectBaseYear(), 'abans de revertir');
+      }
 
-    // Restore snapshot tasks and events
-    const restorePromises = [
-      ...(snap.tasks||[]).map(t => setDoc(doc(db,'tasks',t.id), { ...t, restoredFrom: snap.year, createdAt: serverTimestamp() })),
-      ...(snap.events||[]).map(e => setDoc(doc(db,'events',e.id), { ...e, restoredFrom: snap.year, createdAt: serverTimestamp() }))
-    ];
-    await Promise.all(restorePromises);
+      // 2. Restore FIRST (same ids overwrite current docs)
+      const restoreMeta = { restoredFrom: snap.year, restoredBy: currentUser.uid, createdAt: serverTimestamp() };
+      await Promise.all([
+        ...snapTasks.map(t => setDoc(doc(db,'tasks',t.id),   { ...t, createdBy: t.createdBy || currentUser.uid, ...restoreMeta })),
+        ...snapEvents.map(e => setDoc(doc(db,'events',e.id), { ...e, createdBy: e.createdBy || currentUser.uid, ...restoreMeta }))
+      ]);
 
-    showToast(`✅ Restaurat a ${snap.year}!`);
+      // 3. Check that everything is really there
+      const [tSnap, eSnap] = await Promise.all([getDocs(collection(db,'tasks')), getDocs(collection(db,'events'))]);
+      const tIds = new Set(tSnap.docs.map(d=>d.id)), eIds = new Set(eSnap.docs.map(d=>d.id));
+      const missing = snapTasks.filter(t=>!tIds.has(t.id)).length + snapEvents.filter(e=>!eIds.has(e.id)).length;
+      if (missing) {
+        showToast(`❌ Falten ${missing} elements per restaurar. No s'ha esborrat res.`);
+        return;
+      }
+
+      // 4. Only now remove the docs that are not in the copy
+      const keepT = new Set(snapTasks.map(t=>t.id)), keepE = new Set(snapEvents.map(e=>e.id));
+      await Promise.all([
+        ...tSnap.docs.filter(d=>!keepT.has(d.id)).map(d => deleteDoc(d.ref)),
+        ...eSnap.docs.filter(d=>!keepE.has(d.id)).map(d => deleteDoc(d.ref))
+      ]);
+
+      showToast(`✅ Restaurat a ${snap.year}!`);
+    } catch (err) {
+      console.error(err);
+      showToast(`❌ Error en revertir: ${err.code || err.message}. No s'ha esborrat res.`);
+    }
   }
 
   // ── TABS ───────────────────────────────────────────
