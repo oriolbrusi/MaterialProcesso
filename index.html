@@ -177,6 +177,10 @@
       border: 1px solid rgba(26,27,24,0.13); background: var(--surface);
       font-size: 0.78rem; color: var(--muted); cursor: pointer; transition: all 0.2s; white-space: nowrap;
     }
+    .task-card.is-event::before { background: var(--accent2); }
+    .task-card.is-event.past { opacity: 0.5; }
+    .event-mark { width: 26px; height: 26px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; margin-top: 1px; }
+    .event-badge { font-size: 0.68rem; padding: 1px 6px; border-radius: 4px; background: var(--accent2); color: #fff; font-weight: 600; letter-spacing: 0.04em; }
     .filter-chip.active { background: rgba(26,27,24,0.2); border-color: var(--accent2); color: var(--accent2); }
 
     /* ── TASK CARD ── */
@@ -433,6 +437,7 @@
       <button class="filter-chip" onclick="filterTasks(&#39;mitja&#39;,this)">🟡 Mitja</button>
       <button class="filter-chip" onclick="filterTasks(&#39;baixa&#39;,this)">🟢 Baixa</button>
       <button class="filter-chip" onclick="filterTasks(&#39;pending&#39;,this)">Pendents</button>
+      <button class="filter-chip" onclick="filterTasks(&#39;actes&#39;,this)">📅 Actes</button>
     </div>
     <div class="task-list" id="taskList"></div>
   </div>
@@ -1064,19 +1069,12 @@ function bootApp(cfg) {
     return r ? `${h}h ${r}min` : `${h}h`;
   }
 
-  function renderTasks() {
-    const list = document.getElementById('taskList');
-    let t = [...tasks];
-    if (currentFilter === 'alta')    t = t.filter(x => x.prio === 'alta');
-    else if (currentFilter === 'mitja')   t = t.filter(x => x.prio === 'mitja');
-    else if (currentFilter === 'baixa')   t = t.filter(x => x.prio === 'baixa');
-    else if (currentFilter === 'pending') t = t.filter(x => !x.done);
+  // Tasks and actes are one list: an acte (calendar) shows here with its day and time,
+  // and a task with a date shows in the calendar. Both are edited in one place, so they stay in step.
+  function sortKey(x) { return (x.date || '9999-99-99') + ' ' + (x.time || '99:99'); }
 
-    if (!t.length) {
-      list.innerHTML = `<div class="empty"><div class="empty-icon">🎭</div>Cap tasca per ara.</div>`;
-      return;
-    }
-    list.innerHTML = t.map(task => `
+  function taskCardHtml(task) {
+    return `
       <div class="task-card prio-${task.prio} ${task.done?'done':''}">
         <div class="task-check ${task.done?'checked':''} ${!canEdit()?'readonly':''}"
              onclick="${canEdit()?`toggleTask('${task.id}')`:''}" ></div>
@@ -1086,6 +1084,7 @@ function bootApp(cfg) {
             ${task.tag?`<span class="task-date" style="font-style:italic;color:var(--muted)">💬 ${task.tag.split('\n')[0]}</span>`:''}
             ${task.date?`<span class="task-date ${!task.done&&isOverdue(task.date)?'overdue':''}">${!task.done&&isOverdue(task.date)?'⚠ ':''}${fmtDate(task.date)}</span>`:''}
             ${task.place?`<span class="task-date">📍 ${task.place}</span>`:''}
+            ${typeof festaChip==='function' ? festaChip(task)+revisarChip('tasks', task) : ''}
             ${task.time?`<span class="task-date">🕐 ${task.time}${task.duration?' ('+fmtDuration(task.duration)+')':''}</span>`:''}
             <span class="task-who">· ${task.createdByName||'?'}</span>
           </div>
@@ -1094,7 +1093,60 @@ function bootApp(cfg) {
           <button class="task-del" onclick="openEditTask('${task.id}')">✏️</button>
           <button class="task-del" onclick="deleteTask('${task.id}')">🗑</button>
         </div>`:''}
-      </div>`).join('');
+      </div>`;
+  }
+
+  function eventCardHtml(e) {
+    const past = e.date && e.date < toISO(today);
+    return `
+      <div class="task-card is-event ${past?'past':''}">
+        <div class="event-mark" title="Acte del calendari">📅</div>
+        <div class="task-body" style="cursor:pointer" onclick="goToCalendarDay('${e.date}')">
+          <div class="task-name">${e.name}</div>
+          <div class="task-meta">
+            <span class="event-badge">ACTE</span>
+            ${e.date?`<span class="task-date">${fmtDate(e.date)}</span>`:''}
+            ${e.time?`<span class="task-date">🕐 ${e.time}${e.duration?' ('+fmtDuration(e.duration)+')':''}</span>`:''}
+            ${e.place?`<span class="task-date">📍 ${e.place}</span>`:''}
+            ${typeof festaChip==='function' ? festaChip(e)+revisarChip('events', e) : ''}
+          </div>
+        </div>
+        ${canEdit()?`<div style="display:flex;flex-direction:column;gap:4px">
+          <button class="task-del" onclick="openEditEvent('${e.id}')">✏️</button>
+          <button class="task-del" onclick="deleteEvent('${e.id}')">🗑</button>
+        </div>`:''}
+      </div>`;
+  }
+
+  window.goToCalendarDay = function(iso) {
+    if (!iso) return;
+    const [y, m] = iso.split('-').map(Number);
+    calYear = y; calMonthIdx = m - 1; selectedDate = iso;
+    const tabBtn = [...document.querySelectorAll('.tab')].find(b => /calendari/i.test(b.textContent));
+    if (typeof switchTab === 'function') switchTab('calendar', tabBtn);
+    renderCalendar();
+  };
+
+  function renderTasks() {
+    const list = document.getElementById('taskList');
+    let t = [...tasks];
+    let ev = [...events];
+    if (currentFilter === 'alta')         { t = t.filter(x => x.prio === 'alta');  ev = []; }
+    else if (currentFilter === 'mitja')   { t = t.filter(x => x.prio === 'mitja'); ev = []; }
+    else if (currentFilter === 'baixa')   { t = t.filter(x => x.prio === 'baixa'); ev = []; }
+    else if (currentFilter === 'pending') { t = t.filter(x => !x.done); ev = ev.filter(e => !e.date || e.date >= toISO(today)); }
+    else if (currentFilter === 'actes')   { t = []; }
+
+    const items = [
+      ...t.map(x => ({ kind: 'task', key: sortKey(x), x })),
+      ...ev.map(x => ({ kind: 'event', key: sortKey(x), x }))
+    ].sort((a, b) => a.key.localeCompare(b.key));
+
+    if (!items.length) {
+      list.innerHTML = `<div class="empty"><div class="empty-icon">${currentFilter==='actes'?'📅':'📋'}</div>${currentFilter==='actes'?'Cap acte per ara.':'Cap tasca per ara.'}</div>`;
+      return;
+    }
+    list.innerHTML = items.map(i => i.kind === 'task' ? taskCardHtml(i.x) : eventCardHtml(i.x)).join('');
   }
 
   function updateStats() {
